@@ -1,6 +1,7 @@
 node_modules
 dist
 .vercel
+.env*
 .claude
 *.log
 # early sketches, not part of the site

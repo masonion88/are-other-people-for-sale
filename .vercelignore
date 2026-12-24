@@ -1,0 +1,9 @@
+# Only what the build needs goes to Vercel.
+.claude
+.env*
+.git
+.vercel
+*.log
+dist
+looks
+node_modules
