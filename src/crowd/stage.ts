@@ -138,7 +138,10 @@ export function pixelStage(people: Person[], plan: (w: number, h: number) => Pla
       for (const a of actors) Object.assign(a, a.goal, { walking: false });
       draw(0);
       settle();
-    } else raf = requestAnimationFrame(tick);
+    } else {
+      draw(performance.now()); // never start on an empty field
+      raf = requestAnimationFrame(tick);
+    }
   }
 
   function move(jump = false) {

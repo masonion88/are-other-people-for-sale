@@ -1,9 +1,22 @@
-/** Whether anything on the page may move. */
+/**
+ * Whether anything on the page may move. Starts from the visitor's system
+ * setting; the "Hold still" button overrides it until the page is refreshed.
+ */
 const system = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+const listeners = new Set<() => void>();
+let choice: boolean | null = null;
 
-export const isStill = () => system?.matches ?? false;
+const tell = () => listeners.forEach((run) => run());
+system?.addEventListener('change', tell);
+
+export const isStill = () => choice ?? system?.matches ?? false;
+
+export function setStill(still: boolean) {
+  choice = still;
+  tell();
+}
 
 export function onMotionChange(run: () => void): () => void {
-  system?.addEventListener('change', run);
-  return () => system?.removeEventListener('change', run);
+  listeners.add(run);
+  return () => void listeners.delete(run);
 }
