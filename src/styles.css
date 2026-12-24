@@ -46,7 +46,7 @@ button[hidden] { display: none; }
 .hint { font-size: 16px; }
 
 /* The field: would above the line, wouldn't below it. */
-.field { position: relative; flex: 1; min-height: 380px; margin-top: 12px; }
+.field { position: relative; flex: 1; min-height: 340px; margin-top: 12px; }
 .field::before, .bar::before { content: ''; position: absolute; z-index: -1; left: calc(50% - 50vw); width: 100vw; background: var(--mint); }
 .field::before { top: 50%; bottom: 0; }
 .line { position: absolute; left: 0; right: 0; top: 50%; height: 48px; margin-top: -24px; }
@@ -65,14 +65,21 @@ input[type='range'] { -webkit-appearance: none; appearance: none; position: rela
 input[type='range']:active { cursor: grabbing; }
 input[type='range']::-webkit-slider-runnable-track { height: 48px; }
 input[type='range']::-moz-range-track { height: 48px; }
-input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: var(--thumb); height: var(--thumb); margin-top: 2px; background: var(--orange); border: 4px solid var(--ink); border-radius: 0; }
-input[type='range']::-moz-range-thumb { box-sizing: border-box; width: var(--thumb); height: var(--thumb); background: var(--orange); border: 4px solid var(--ink); border-radius: 0; }
+input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: var(--thumb); height: var(--thumb); margin-top: 2px; background: var(--orange) url('./handle.svg') center no-repeat; border: 4px solid var(--ink); border-radius: 0; }
+input[type='range']::-moz-range-thumb { box-sizing: border-box; width: var(--thumb); height: var(--thumb); background: var(--orange) url('./handle.svg') center no-repeat; border: 4px solid var(--ink); border-radius: 0; }
 
-.crowd { position: absolute; inset: 0; pointer-events: none; }
-.boxes { position: absolute; left: var(--gutter); right: var(--gutter); display: flex; flex-wrap: wrap; gap: 4px; }
-.boxes:first-child { bottom: calc(50% + 28px); flex-wrap: wrap-reverse; }
-.boxes:last-child { top: calc(50% + 28px); }
-.boxes i { width: 16px; height: 16px; border: 2px solid var(--ink); background: var(--paper); }
+canvas { display: block; }
+.crowd { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.guess .crowd { pointer-events: auto; touch-action: pan-y; cursor: grab; }
+
+/* Screen 6: your guess and the study's number, standing on two lines. */
+.gap::before { content: ''; position: fixed; inset: 0; z-index: -2; background: var(--yellow); }
+.gap .bar::before { content: none; }
+.gap h1 { font-size: clamp(24px, 6.8vw, 34px); line-height: 1.14; }
+.pair { position: relative; flex: 1; min-height: 260px; margin: 16px var(--gutter) 0; }
+.pair canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stand { position: relative; display: flex; align-items: end; font-weight: 700; padding-bottom: 6px; line-height: 28px; }
+.stand::before { content: ''; position: absolute; left: calc(50% - 50vw); width: 100vw; bottom: 34px; height: 6px; background: var(--ink); }
 
 a.button { display: inline-flex; align-items: center; text-decoration: none; background: var(--yellow); }
 
