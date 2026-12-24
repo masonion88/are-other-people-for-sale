@@ -1,5 +1,6 @@
 import { h } from '../dom';
 import { boxCrowd } from '../crowd/boxes';
+import { figures, show } from '../data';
 import type { ScreenMaker } from '../flow';
 
 /** Screens 3 and 4: how many of them would? */
@@ -21,11 +22,11 @@ export const guess =
       'aria-describedby': 'hint',
       input: () => {
         done.disabled = false;
-        show(slider.valueAsNumber);
+        place(slider.valueAsNumber);
       },
     });
 
-    function show(n: number) {
+    function place(n: number) {
       if (deal === 'free') answers.guessFree = n;
       else answers.guessPaid = n;
       crowd.set(n);
@@ -33,13 +34,13 @@ export const guess =
       wouldnt.textContent = String(100 - n);
       slider.setAttribute('aria-valuetext', `${n} of 100 would`);
     }
-    show(0);
+    place(0);
 
     return {
       el: h(
         'section',
         { class: 'screen' },
-        h('h1', { tabindex: -1 }, `How many of these 100 people would give blood ${deal === 'free' ? 'for free' : 'for $15'}?`),
+        h('h1', { tabindex: -1 }, `How many of these 100 people would give blood for ${deal === 'free' ? 'free' : show(figures.payment)}?`),
         hint,
         h(
           'div',

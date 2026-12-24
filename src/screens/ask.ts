@@ -1,4 +1,5 @@
 import { h } from '../dom';
+import { figures, show } from '../data';
 import type { ScreenMaker } from '../flow';
 
 /** Screens 1 and 2: would you? */
@@ -14,7 +15,7 @@ export const ask =
       el: h(
         'section',
         { class: 'screen' },
-        h('h1', { tabindex: -1 }, deal === 'free' ? 'Would you give blood for free?' : 'Would you give blood for $15?'),
+        h('h1', { tabindex: -1 }, `Would you give blood for ${deal === 'free' ? 'free' : show(figures.payment)}?`),
         h(
           'div',
           { class: 'field' },

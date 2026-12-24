@@ -1,13 +1,92 @@
 import { h } from '../dom';
+import { essayUrl } from '../config';
+import { figures as f, show, sources, whole, type Figure, type Source } from '../data';
 import type { ScreenMaker } from '../flow';
 
+/** How far guesses overshot: the guessed gap minus the real one, in whole points. */
+export const overshoot = (guessFree: Figure, guessPaid: Figure, free: Figure, paid: Figure) =>
+  Math.round(guessPaid.value - guessFree.value - (paid.value - free.value));
+
+const link = (href: string, text: string) => h('a', { href }, text);
+
+const row = (who: string, ...cells: Figure[]) =>
+  h('tr', {}, h('th', { scope: 'row' }, who), ...cells.map((c) => h('td', {}, show(c))));
+
+const cite = (s: Source) =>
+  h(
+    'li',
+    {},
+    `${s.authors} (${s.year}). `,
+    link(s.url, s.title),
+    `. ${s.published}.`,
+    s.data && ' ',
+    s.data && link(s.data, 'Open data'),
+    s.data && '.',
+  );
+
 /** Screen 7: what this doesn't prove, sources, essay. */
-export const end: ScreenMaker = ({ restart }) => ({
-  el: h(
-    'section',
-    { class: 'screen' },
-    h('h1', { tabindex: -1 }, 'What this doesn’t prove'),
-    h('p', { class: 'body' }, 'Limits, sources and the essay link go here.'),
-    h('div', { class: 'bar' }, h('button', { type: 'button', click: restart }, 'Start again')),
-  ),
-});
+export const end: ScreenMaker = ({ restart }) => {
+  const field = sources.lacetera2011;
+  const rawGap = (f.wouldPaid.value - f.wouldFree.value).toFixed(1);
+  return {
+    el: h(
+      'section',
+      { class: 'screen end' },
+      h('h1', { tabindex: -1 }, 'What this doesn’t prove'),
+      h('p', {}, 'These are answers to a hypothetical question, from ', show(f.students), ' undergraduates.'),
+      h(
+        'p',
+        {},
+        `In a real field test of nearly ${show(f.fieldTest)} people, rewards did raise blood donations (`,
+        link(field.url, field.authors),
+        '). Money can matter. This page is about how much we assume it does.',
+      ),
+      h('h2', {}, 'What people said, and what they guessed'),
+      h(
+        'table',
+        {},
+        h(
+          'thead',
+          {},
+          h('tr', {}, h('td', {}), h('th', { scope: 'colgroup', colspan: 2 }, 'I would'), h('th', { scope: 'colgroup', colspan: 2 }, 'Others would')),
+          h(
+            'tr',
+            {},
+            h('td', {}),
+            ...['free', show(f.payment), 'free', show(f.payment)].map((t) => h('th', { scope: 'col' }, t)),
+          ),
+        ),
+        h(
+          'tbody',
+          {},
+          row('Students, 1998', f.wouldFree, f.wouldPaid, f.guessedFree, f.guessedPaid),
+          row('US adults, 2019', f.usWouldFree, f.usWouldPaid, f.usGuessedFree, f.usGuessedPaid),
+          row('UK adults, 2019', f.ukWouldFree, f.ukWouldPaid, f.ukGuessedFree, f.ukGuessedPaid),
+        ),
+      ),
+      h(
+        'p',
+        {},
+        `The question was asked again of ${show(f.usPeople)} people in the US and ${show(f.ukPeople)} in the UK. ` +
+          'Each time, people overestimated the pull of money, but not by the same amount: ' +
+          `about ${overshoot(f.guessedFree, f.guessedPaid, f.wouldFree, f.wouldPaid)} points among the students, ` +
+          `${overshoot(f.usGuessedFree, f.usGuessedPaid, f.usWouldFree, f.usWouldPaid)} in the US ` +
+          `and ${overshoot(f.ukGuessedFree, f.ukGuessedPaid, f.ukWouldFree, f.ukWouldPaid)} in the UK.`,
+      ),
+      h('h2', {}, 'Sources'),
+      h('ul', { class: 'cites' }, cite(sources.miller1998), cite(sources.brick2021), cite(sources.lacetera2011)),
+      h(
+        'p',
+        { class: 'fine' },
+        `Percentages are rounded. In the 1998 study, ${whole(f.wouldFree)} and ${whole(f.wouldPaid)} are ` +
+          `${f.wouldFree.value} and ${f.wouldPaid.value.toFixed(1)} before rounding, a gap of ${rawGap} points.`,
+      ),
+      h(
+        'div',
+        { class: 'bar' },
+        h('a', { href: essayUrl, class: 'button' }, 'Read the essay'),
+        h('button', { type: 'button', click: restart }, 'Start again'),
+      ),
+    ),
+  };
+};
