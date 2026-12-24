@@ -51,12 +51,11 @@ Two things worth knowing before quoting these studies:
 [`vercel.json`](vercel.json) runs the tests and then the build, so Vercel refuses to deploy an unverified number. It also sets a policy that blocks anything loaded from another site, and stops other sites from embedding the page.
 
 ```
-npx vercel login
 npx vercel
 npx vercel --prod
 ```
 
-The second command makes a preview. The third makes it public.
+The first makes a preview that only you can open. The second updates the public site. The one exception is a brand-new Vercel project: its first deploy counts as the public one, whichever command you use.
 
 ## Credits
 
