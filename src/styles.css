@@ -1,0 +1,75 @@
+:root {
+  color-scheme: light;
+  --paper: #ffffff;
+  --ink: #32241e;
+  --orange: #ff6c2f;
+  --blue: #4a6fd0;
+  --yellow: #ffd23f;
+  --mint: #8fdcd4;
+  --gutter: 16px;
+  --thumb: 44px;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 17px/1.45 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  overflow-x: clip;
+}
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(28px, 8vw, 44px); line-height: 1.06; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
+h1:focus { outline: none; }
+a { color: inherit; text-underline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+#app { width: min(100%, 640px); min-height: 100dvh; margin: 0 auto; display: grid; grid-template-rows: auto 1fr; }
+header { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 var(--gutter); }
+.name { font-size: 15px; font-weight: 600; }
+main { display: grid; }
+
+button {
+  font: 700 17px/1 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  min-height: 48px; padding: 0 22px; border: 3px solid var(--ink); border-radius: 0;
+  background: var(--paper); color: var(--ink); cursor: pointer; touch-action: manipulation;
+}
+button:hover:not(:disabled) { background: var(--yellow); }
+button:active:not(:disabled) { background: var(--ink); color: var(--paper); }
+button:disabled { cursor: default; opacity: 0.45; }
+button.quiet { border: 0; padding: 0 6px; min-height: 44px; margin-right: -6px; font-weight: 500; font-size: 15px; background: none; text-decoration: underline; text-underline-offset: 3px; }
+button[hidden] { display: none; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.screen { display: flex; flex-direction: column; }
+.screen > h1, .screen > p { padding: 8px var(--gutter) 0; }
+.hint { font-size: 16px; }
+
+/* The field: would above the line, wouldn't below it. */
+.field { position: relative; flex: 1; min-height: 380px; margin-top: 12px; }
+.field::before, .bar::before { content: ''; position: absolute; z-index: -1; left: calc(50% - 50vw); width: 100vw; background: var(--mint); }
+.field::before { top: 50%; bottom: 0; }
+.line { position: absolute; left: 0; right: 0; top: 50%; height: 48px; margin-top: -24px; }
+.line::before { content: ''; position: absolute; left: calc(50% - 50vw); width: 100vw; top: 21px; height: 6px; background: var(--ink); }
+.side { font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
+.side.would { position: absolute; top: 0; left: var(--gutter); }
+.bar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px var(--gutter) max(16px, env(safe-area-inset-bottom)); }
+.bar::before { inset-block: 0; }
+.bar > button:only-child { margin-left: auto; }
+
+.answer { position: absolute; right: var(--gutter); width: 42%; min-height: 64px; font-size: 22px; }
+.answer.yes { bottom: calc(50% + 28px); }
+.answer.no { top: calc(50% + 28px); }
+
+input[type='range'] { -webkit-appearance: none; appearance: none; position: relative; display: block; width: calc(100% - 2 * var(--gutter)); height: 48px; margin: 0 var(--gutter); background: transparent; cursor: grab; }
+input[type='range']:active { cursor: grabbing; }
+input[type='range']::-webkit-slider-runnable-track { height: 48px; }
+input[type='range']::-moz-range-track { height: 48px; }
+input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: var(--thumb); height: var(--thumb); margin-top: 2px; background: var(--orange); border: 4px solid var(--ink); border-radius: 0; }
+input[type='range']::-moz-range-thumb { box-sizing: border-box; width: var(--thumb); height: var(--thumb); background: var(--orange); border: 4px solid var(--ink); border-radius: 0; }
+
+.crowd { position: absolute; inset: 0; pointer-events: none; }
+.boxes { position: absolute; left: var(--gutter); right: var(--gutter); display: flex; flex-wrap: wrap; gap: 4px; }
+.boxes:first-child { bottom: calc(50% + 28px); flex-wrap: wrap-reverse; }
+.boxes:last-child { top: calc(50% + 28px); }
+.boxes i { width: 16px; height: 16px; border: 2px solid var(--ink); background: var(--paper); }
