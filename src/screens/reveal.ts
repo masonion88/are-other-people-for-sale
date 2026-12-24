@@ -15,14 +15,14 @@ export const reveal: ScreenMaker = ({ answers, next }) => {
   const rounds = [
     {
       asked: 'For free',
-      guess: answers.guessFree,
+      guess: answers.free.guess ?? 0,
       found: whole(figures.wouldFree),
       says: `In a ${sources.miller1998.year} study of ${show(figures.students)} students, ${show(figures.wouldFree)} said yes.`,
       then: `Now for ${price}`,
     },
     {
       asked: `For ${price}`,
-      guess: answers.guessPaid,
+      guess: answers.paid.guess ?? 0,
       found: whole(figures.wouldPaid),
       says: `In the study, ${show(figures.wouldPaid)} said yes.`,
       then: 'Next',

@@ -1,20 +1,19 @@
 import { h } from '../dom';
 import { onTheLine } from '../crowd/crowd';
 import { figures, show } from '../data';
-import type { ScreenMaker } from '../flow';
+import type { Deal, ScreenMaker } from '../flow';
 import { isStill } from '../motion';
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 /** Screens 1 and 2: would you? You stand on the line until you pick a side. */
 export const ask =
-  (deal: 'free' | 'paid'): ScreenMaker =>
+  (deal: Deal): ScreenMaker =>
   ({ answers, next }) => {
-    const you = onTheLine();
+    const you = onTheLine(answers[deal].would);
     let gone = false;
     const answer = (yes: boolean) => async () => {
-      if (deal === 'free') answers.wouldFree = yes;
-      else answers.wouldPaid = yes;
+      answers[deal].would = yes;
       // Let the step be seen, but never let it hold up the page.
       await Promise.race([Promise.all([you.pick(yes), wait(isStill() ? 0 : 420)]), wait(900)]);
       if (!gone) {

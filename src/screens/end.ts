@@ -45,6 +45,10 @@ export const end: ScreenMaker = ({ restart }) => {
       h(
         'table',
         {},
+        h('caption', { class: 'sr' }, 'Percent who said they would give blood, and the average guess for other people'),
+        h('colgroup'),
+        h('colgroup', { span: 2 }),
+        h('colgroup', { span: 2 }),
         h(
           'thead',
           {},

@@ -63,4 +63,52 @@ describe('the flow', () => {
     drag(38);
     expect($('input').getAttribute('aria-valuetext')).toBe('38 of 100 would');
   });
+
+  it('keeps your guess when you come back to it, and forgets it when you start again', async () => {
+    await press('Yes');
+    await press('Yes');
+    drag(38);
+    await press('Next');
+    await press('Back');
+    expect($<HTMLInputElement>('input').value).toBe('38');
+    await press('Next');
+    drag(50);
+    await press('Next');
+    await press('Now for $15');
+    await press('Next');
+    await press('Next');
+    expect(heading()).toBe('What this doesn’t prove');
+    await press('Start again');
+    await press('Yes');
+    await press('Yes');
+    expect($<HTMLInputElement>('input').value).toBe('0');
+  });
+
+  it('lets a finger scroll past the crowd without making a guess', async () => {
+    await press('Yes');
+    await press('Yes');
+    const slider = $<HTMLInputElement>('input');
+    slider.getBoundingClientRect = () => ({ left: 0, width: 144 }) as DOMRect;
+    const finger = (type: string, clientX: number, clientY: number) =>
+      $('canvas').dispatchEvent(new PointerEvent(type, { clientX, clientY, pointerType: 'touch', isPrimary: true, bubbles: true }));
+
+    finger('pointerdown', 60, 60);
+    finger('pointermove', 62, 90);
+    finger('pointercancel', 62, 90);
+    expect($<HTMLButtonElement>('.bar button').disabled).toBe(true);
+
+    finger('pointerdown', 60, 60);
+    finger('pointermove', 72, 61);
+    finger('pointerup', 72, 61);
+    expect(slider.value).toBe('50');
+
+    finger('pointerdown', 92, 60);
+    finger('pointerup', 92, 60);
+    expect(slider.value).toBe('70');
+  });
+
+  it('saves nothing', () => {
+    expect(document.cookie).toBe('');
+    expect(localStorage.length + sessionStorage.length).toBe(0);
+  });
 });

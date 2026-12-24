@@ -61,8 +61,8 @@ export function crowd(start = 0): Crowd {
 }
 
 /** You, standing on the line until you pick a side. */
-export function onTheLine(): Stage & { pick(yes: boolean): Promise<void> } {
-  let side: 'line' | 'would' | 'wouldnt' = 'line';
+export function onTheLine(picked: boolean | null): Stage & { pick(yes: boolean): Promise<void> } {
+  let side: 'line' | 'would' | 'wouldnt' = picked === null ? 'line' : picked ? 'would' : 'wouldnt';
   const stage = pixelStage([you], (w, h) => {
     const [scale] = sizes(Math.max(5, Math.min(8, h / 62)), 1);
     const tall = 14 * scale;

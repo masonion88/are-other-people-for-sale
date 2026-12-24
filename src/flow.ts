@@ -1,17 +1,15 @@
 import { h } from './dom';
+import { isStill, onMotionChange, setStill, systemStill } from './motion';
 import { ask } from './screens/ask';
 import { guess } from './screens/guess';
 import { reveal } from './screens/reveal';
 import { gap } from './screens/gap';
 import { end } from './screens/end';
 
+export type Deal = 'free' | 'paid';
+
 /** Everything the page knows about you. It lives here until you leave or refresh. */
-export interface Answers {
-  wouldFree: boolean | null;
-  wouldPaid: boolean | null;
-  guessFree: number;
-  guessPaid: number;
-}
+export type Answers = Record<Deal, { would: boolean | null; guess: number | null }>;
 
 export interface Ctx {
   answers: Answers;
@@ -36,7 +34,7 @@ export const screens: ScreenMaker[] = [
   end,
 ];
 
-const blank = (): Answers => ({ wouldFree: null, wouldPaid: null, guessFree: 0, guessPaid: 0 });
+const blank = (): Answers => ({ free: { would: null, guess: null }, paid: { would: null, guess: null } });
 
 export function startFlow(root: HTMLElement) {
   let at = 0;
@@ -44,8 +42,20 @@ export function startFlow(root: HTMLElement) {
   let answers = blank();
 
   const back = h('button', { type: 'button', class: 'quiet', click: () => go(at - 1) }, 'Back');
+  const hold = h('button', { type: 'button', class: 'quiet', click: () => setStill(!isStill()) });
   const main = h('main');
-  root.replaceChildren(h('header', {}, h('p', { class: 'name' }, 'Are other people for sale?'), back), main);
+  root.replaceChildren(
+    h('header', {}, h('p', { class: 'name' }, 'Are other people for sale?'), h('div', { class: 'tools' }, hold, back)),
+    main,
+  );
+
+  // If the system already asks for less motion, nothing moves and there is nothing to pause.
+  const labelHold = () => {
+    hold.textContent = isStill() ? 'Move again' : 'Hold still';
+    hold.hidden = systemStill();
+  };
+  onMotionChange(labelHold);
+  labelHold();
 
   function go(to: number, moveFocus = true) {
     current?.destroy?.();

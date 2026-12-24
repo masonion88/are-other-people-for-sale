@@ -4,7 +4,7 @@ import { reveal } from '../src/screens/reveal';
 
 const start = (guessFree: number, guessPaid: number) => {
   const next = vi.fn();
-  const screen = reveal({ answers: { wouldFree: true, wouldPaid: true, guessFree, guessPaid }, next, restart() {} });
+  const screen = reveal({ answers: { free: { would: true, guess: guessFree }, paid: { would: true, guess: guessPaid } }, next, restart() {} });
   document.body.replaceChildren(screen.el);
   const $ = (q: string) => document.querySelector<HTMLElement>(q)!;
   return {

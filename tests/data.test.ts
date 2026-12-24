@@ -42,7 +42,7 @@ describe('the build block', () => {
 
 describe('numbers on the page', () => {
   it('all come from the data file, the guess, or a count of 100', () => {
-    const answers = { wouldFree: true, wouldPaid: true, guessFree: 41, guessPaid: 88 };
+    const answers = { free: { would: true, guess: 41 }, paid: { would: true, guess: 88 } };
     const derived = ['10', '10.7', '62.5', '73.2', '19', '4', '12']; // worked out from the figures; checked below
     const allowed = new Set([
       ...Object.values(figures).flatMap((f) => [show(f).replace(/[%$]/g, ''), String(f.value)]),
@@ -51,7 +51,7 @@ describe('numbers on the page', () => {
       ...['1998', '2019'], // years
     ]);
     for (const make of screens) {
-      const { el } = make({ answers: { ...answers }, next() {}, restart() {} });
+      const { el } = make({ answers, next() {}, restart() {} });
       el.querySelector('.cites')?.remove(); // volume and page numbers
       const words = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       let text = '';

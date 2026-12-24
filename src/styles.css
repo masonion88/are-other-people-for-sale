@@ -27,6 +27,7 @@ a { color: inherit; text-underline-offset: 3px; }
 #app { width: min(100%, 640px); min-height: 100dvh; margin: 0 auto; display: grid; grid-template-rows: auto 1fr; }
 header { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 var(--gutter); }
 .name { font-size: 15px; font-weight: 600; }
+.tools { display: flex; gap: 6px; flex: none; }
 main { display: grid; }
 
 button, a.button {
@@ -51,10 +52,11 @@ button[hidden] { display: none; }
 .field::before { top: 50%; bottom: 0; }
 .line { position: absolute; left: 0; right: 0; top: 50%; height: 48px; margin-top: -24px; }
 .line::before { content: ''; position: absolute; left: calc(50% - 50vw); width: 100vw; top: 21px; height: 6px; background: var(--ink); }
-.side { font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
+.side { flex: none; font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
 .side.would { position: absolute; top: 0; left: var(--gutter); }
 .bar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px var(--gutter) max(16px, env(safe-area-inset-bottom)); }
 .bar::before { inset-block: 0; }
+.bar > button { flex: none; }
 .bar > button:only-child { margin-left: auto; }
 
 .answer { position: absolute; right: var(--gutter); width: 42%; min-height: 64px; font-size: 22px; }
@@ -86,6 +88,25 @@ canvas { display: block; }
 .pair canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .stand { position: relative; display: flex; align-items: end; font-weight: 700; padding-bottom: 6px; line-height: 28px; }
 .stand::before { content: ''; position: absolute; left: calc(50% - 50vw); width: 100vw; bottom: 34px; height: 6px; background: var(--ink); }
+
+/* A phone held sideways: words on the left, people on the right. */
+@media (max-height: 480px) and (min-width: 560px) {
+  #app { width: min(100%, 960px); }
+  .screen:not(.end) { display: grid; grid-template: auto auto 1fr / 284px 1fr; }
+  .screen:not(.end) h1 { font-size: 25px; line-height: 1.12; }
+  .field, .pair { grid-area: 1 / 2 / -1 / 3; min-height: 264px; margin-top: 0; }
+  .screen.gap h1 { font-size: 21px; }
+  .screen:not(.end) .bar { grid-area: 3 / 1; align-self: end; gap: 10px; }
+  .screen:not(.end) .bar button { padding: 0 14px; }
+  .screen:not(.end) .bar::before { content: none; }
+  .field::before, .line::before, .stand::before { left: 0; width: 100%; }
+}
+
+/* Windows high contrast: keep the handle and the marks visible without our colors. */
+@media (forced-colors: active) {
+  .line::before, .stand::before { background: CanvasText; }
+  .mark.here { background: Highlight; forced-color-adjust: none; }
+}
 
 a.button { display: inline-flex; align-items: center; text-decoration: none; background: var(--yellow); }
 

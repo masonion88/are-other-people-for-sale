@@ -6,7 +6,8 @@ import type { ScreenMaker } from '../flow';
 
 /** Screen 6: one plain sentence about your gap, and the people it is about. */
 export const gap: ScreenMaker = ({ answers, next }) => {
-  const { guessFree, guessPaid } = answers;
+  const guessFree = answers.free.guess ?? 0;
+  const guessPaid = answers.paid.guess ?? 0;
   // The same people who crossed the line between your two guesses, and between the study's two numbers.
   const mine = people.slice(Math.min(guessFree, guessPaid), Math.max(guessFree, guessPaid));
   const theirs = people.slice(whole(figures.wouldFree), whole(figures.wouldPaid));

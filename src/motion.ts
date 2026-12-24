@@ -7,9 +7,13 @@ const listeners = new Set<() => void>();
 let choice: boolean | null = null;
 
 const tell = () => listeners.forEach((run) => run());
-system?.addEventListener('change', tell);
+system?.addEventListener('change', () => {
+  choice = null; // a new system setting wins
+  tell();
+});
 
-export const isStill = () => choice ?? system?.matches ?? false;
+export const systemStill = () => system?.matches ?? false;
+export const isStill = () => choice ?? systemStill();
 
 export function setStill(still: boolean) {
   choice = still;
