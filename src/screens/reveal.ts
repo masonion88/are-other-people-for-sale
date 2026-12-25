@@ -9,7 +9,7 @@ const PAUSE = 1000;
 /** How long the whole crossing takes, however far apart the two numbers are. */
 const CROSSING = 1500;
 /** Between stops, when a step has more than one. */
-const REST = 900;
+const REST = 700;
 
 /** The crowd moves from your guess to what the study found, one step at a time. */
 export const reveal =

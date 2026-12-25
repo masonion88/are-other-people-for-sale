@@ -23,14 +23,14 @@ export const gap: ScreenMaker = ({ answers: { guess }, next }) => {
       labels: [change(cash - empty), change(walletGap)],
     },
     {
-      name: 'Giving blood, in a survey',
+      name: 'Blood, in a survey',
       says: bloodSentence(free, paid),
       mine: between(free, paid),
       study: between(whole(f.wouldFree), whole(f.wouldPaid)),
       labels: [change(paid - free), change(bloodGap)],
     },
     {
-      name: 'Giving blood, for real',
+      name: 'Blood, for real',
       says: donorSentence(donors),
       mine: between(0, donors),
       study: between(0, gavePaid),

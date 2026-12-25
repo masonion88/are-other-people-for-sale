@@ -102,9 +102,9 @@ canvas { display: block; }
 /* A phone held sideways: words on the left, people on the right. */
 @media (max-height: 480px) and (min-width: 560px) {
   #app { width: min(100%, 960px); }
-  .screen:not(.page) { display: grid; grid-template: auto auto 1fr / 284px 1fr; }
+  .screen:not(.page) { display: grid; grid-template: auto auto minmax(76px, 1fr) / 284px 1fr; }
   .screen:not(.page) h1 { font-size: 25px; line-height: 1.12; }
-  .said { grid-area: 1 / 1 / 3 / 2; min-height: 0; }
+  .said { grid-area: 1 / 1; min-height: 0; }
   .setup { font-size: 16px; margin-bottom: 4px; }
   .field { grid-area: 1 / 2 / -1 / 3; min-height: 264px; margin-top: 0; }
   .screen:not(.page) .bar { grid-area: 3 / 1; align-self: end; gap: 10px; }

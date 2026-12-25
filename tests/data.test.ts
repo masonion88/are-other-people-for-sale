@@ -92,7 +92,7 @@ describe('numbers on the page', () => {
   it('turns the Red Cross rates into people out of 1,000', () => {
     expect(per1000(figures.gaveFree)).toBe(5);
     expect(per1000(figures.gavePaid)).toBe(13);
-    expect(figures.gavePaid.value / figures.gaveFree.value).toBeGreaterThan(2); // "more than doubled"
+    expect(figures.gavePaid.value / figures.gaveFree.value).toBeGreaterThan(2); // "more than double"
   });
 
   it('works out the overshoots from the figures', () => {

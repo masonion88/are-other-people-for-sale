@@ -31,12 +31,11 @@ export function gapKind(gap: number, real: number, near: number): GapKind {
  * study found, and leaves it there.
  */
 
-const people = (n: number) => (Math.abs(n) === 1 ? 'person' : 'people');
 const price = show(f.payment);
 
 export function walletSentence(empty: number, cash: number): string {
   const gap = cash - empty;
-  const more = `you guessed ${gap} more ${people(gap)} out of 100 would contact the owner, and ${walletGap} more did`;
+  const more = `you guessed ${gap} more of 100, and ${walletGap} more did`;
   switch (gapKind(gap, walletGap, closeEnough)) {
     case 'over':
       return `You expected the cash to matter more than it did: ${more}.`;
@@ -45,15 +44,15 @@ export function walletSentence(empty: number, cash: number): string {
     case 'under':
       return `You expected the cash to matter less than it did: ${more}.`;
     case 'none':
-      return `You expected the cash to make no difference: you guessed the same number with and without it, and ${walletGap} more out of 100 contacted the owner when it was there.`;
+      return `You expected the cash to make no difference: you guessed the same number both times, and with cash ${walletGap} more of 100 contacted the owner.`;
     case 'negative':
-      return `You expected fewer people to contact the owner with cash in the wallet: you guessed ${-gap} fewer out of 100, and ${walletGap} more did.`;
+      return `You expected fewer people to contact the owner with cash inside: you guessed ${-gap} fewer of 100, and ${walletGap} more did.`;
   }
 }
 
 export function bloodSentence(free: number, paid: number): string {
   const gap = paid - free;
-  const more = `for ${price} you guessed ${gap} more ${people(gap)} out of 100, and the study found about ${bloodGap}`;
+  const more = `for ${price} you guessed ${gap} more of 100, and the study found about ${bloodGap}`;
   switch (gapKind(gap, bloodGap, closeEnough)) {
     case 'over':
       return `You expected money to matter more than it did: ${more}.`;
@@ -62,24 +61,24 @@ export function bloodSentence(free: number, paid: number): string {
     case 'under':
       return `You expected money to matter less than it did: ${more}.`;
     case 'none':
-      return `You expected money to make no difference: you guessed the same number for ${price} as for free, and the study found about ${bloodGap} more out of 100.`;
+      return `You expected money to make no difference: you guessed the same number for ${price} as for free, and the study found about ${bloodGap} more of 100.`;
     case 'negative':
-      return `You expected money to put people off: for ${price} you guessed ${-gap} fewer ${people(gap)} out of 100, and the study found about ${bloodGap} more.`;
+      return `You expected money to put people off: for ${price} you guessed ${-gap} fewer of 100, and the study found about ${bloodGap} more.`;
   }
 }
 
 export function donorSentence(guess: number): string {
-  const both = `you guessed ${guess} out of 1,000, and about ${gavePaid} did`;
+  const both = `you guessed ${guess} of 1,000, and about ${gavePaid} did`;
   switch (gapKind(guess - gaveFree, gavePaid - gaveFree, closeEnoughOf1000)) {
     case 'over':
-      return `You expected the gift card to bring in more people than it did: ${both}.`;
+      return `You expected the gift card to do more than it did: ${both}.`;
     case 'right':
-      return `You expected the gift card to bring in about as many people as it did: ${both}.`;
+      return `You expected the gift card to do about as much as it did: ${both}.`;
     case 'under':
-      return `You expected the gift card to bring in fewer people than it did: ${both}.`;
+      return `You expected the gift card to do less than it did: ${both}.`;
     case 'none':
-      return `You expected the gift card to make no difference: you guessed ${guess} out of 1,000, the same as with no reward, and about ${gavePaid} did.`;
+      return `You expected the gift card to make no difference: you guessed ${guess} of 1,000, the same as with no reward, and about ${gavePaid} did.`;
     case 'negative':
-      return `You expected the gift card to put people off: you guessed ${guess} out of 1,000, fewer than the ${gaveFree} with no reward, and about ${gavePaid} did.`;
+      return `You expected the gift card to put people off: you guessed ${guess} of 1,000, fewer than the ${gaveFree} with no reward, and about ${gavePaid} did.`;
   }
 }

@@ -53,10 +53,10 @@ describe('the flow', () => {
   it('asks you first, then asks about the crowd', async () => {
     expect(heading()).toBe('You work a front desk and someone hands you a lost wallet. Would you contact the owner?');
     await press('No');
-    expect(heading()).toBe('Researchers handed lost wallets to people at front desks. How many of 100 contacted the owner when it was empty?');
+    expect(heading()).toBe('Researchers tried this for real. How many of 100 contacted the owner when the wallet was empty?');
     drag(38);
     await press('Next');
-    expect(heading()).toBe('How many of 100 did when it had about $13 in it?');
+    expect(heading()).toBe('How many did with about $13 in it?');
   });
 
   it('goes from the wallet to the blood questions', async () => {
@@ -67,13 +67,13 @@ describe('the flow', () => {
     drag(38);
     expect($('input').getAttribute('aria-valuetext')).toBe('38 of 100 would');
     await press('Next');
-    expect(heading()).toBe('How many of these 100 people would give blood for $15?');
+    expect(heading()).toBe('How many would for $15?');
   });
 
   it('ends the questions with 1,000 people, starting from the 5 who gave with no reward', async () => {
     await playWallet();
     await playBlood();
-    expect(heading()).toContain('How many of 1,000 did when the flyer offered a $15 gift card?');
+    expect(heading()).toContain('How many of 1,000 did for a $15 gift card?');
     const slider = $<HTMLInputElement>('input');
     expect([slider.min, slider.max, slider.value]).toEqual(['0', '100', '5']);
     expect($('.bar').textContent).toContain('995 didn’t');

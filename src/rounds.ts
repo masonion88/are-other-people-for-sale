@@ -60,8 +60,8 @@ export const wallet = {
 
   empty: {
     id: 'walletEmpty',
-    setup: 'Researchers handed lost wallets to people at front desks.',
-    text: 'How many of 100 contacted the owner when it was empty?',
+    setup: 'Researchers tried this for real.',
+    text: 'How many of 100 contacted the owner when the wallet was empty?',
     yes: 'did',
     no: 'didn’t',
     ...hundred,
@@ -69,7 +69,7 @@ export const wallet = {
 
   cash: {
     id: 'walletCash',
-    text: `How many of 100 did when it had about ${cash} in it?`,
+    text: `How many did with about ${cash} in it?`,
     yes: 'did',
     no: 'didn’t',
     ...hundred,
@@ -89,7 +89,7 @@ export const wallet = {
         then: `Now with ${cash}`,
       },
       {
-        setup: `A wallet with about ${cash}`,
+        setup: `With about ${cash}`,
         title: `You guessed ${guess.walletCash ?? 0} of 100.`,
         guess: guess.walletCash ?? 0,
         stops: [whole(f.walletCash)],
@@ -97,7 +97,7 @@ export const wallet = {
         then: `And with ${more}?`,
       },
       {
-        setup: 'In the US, the UK and Poland',
+        setup: 'In the US, UK and Poland',
         title: `They also tried about ${more}.`,
         guess: null,
         stops: [whole(f.threeEmpty), whole(f.threeCash), whole(f.threeMore)],
@@ -121,7 +121,7 @@ export const blood = {
 
   paid: {
     id: 'bloodPaid',
-    text: `How many of these 100 people would give blood for ${price}?`,
+    text: `How many would for ${price}?`,
     yes: 'would',
     no: 'wouldn’t',
     ...hundred,
@@ -133,7 +133,7 @@ export const blood = {
     total: 100,
     beats: ({ would, guess }) => [
       {
-        setup: 'Giving blood for free',
+        setup: 'For free',
         title: `You said ${yesNo(would.blood)}. You guessed ${guess.bloodFree ?? 0} of 100 others would.`,
         guess: guess.bloodFree ?? 0,
         stops: [whole(f.wouldFree)],
@@ -141,7 +141,7 @@ export const blood = {
         then: `Now for ${price}`,
       },
       {
-        setup: `Giving blood for ${price}`,
+        setup: `For ${price}`,
         title: `You guessed ${guess.bloodPaid ?? 0} of 100.`,
         guess: guess.bloodPaid ?? 0,
         stops: [whole(f.wouldPaid)],
@@ -159,8 +159,8 @@ export const donors = {
   // The line starts at the 5 who gave with no reward.
   paid: {
     id: 'donorsPaid',
-    setup: `The Red Cross mailed recent donors a flyer for a local blood drive. With no reward, about ${per1000(f.gaveFree)} in 1,000 gave blood there.`,
-    text: `How many of 1,000 did when the flyer offered a ${card} gift card?`,
+    setup: `The Red Cross mailed recent donors about a local blood drive. With no reward, about ${per1000(f.gaveFree)} in 1,000 gave there.`,
+    text: `How many of 1,000 did for a ${card} gift card?`,
     yes: 'gave',
     no: 'didn’t',
     total: 1000,
@@ -177,7 +177,7 @@ export const donors = {
         title: `You guessed ${guess.donorsPaid ?? 0} of 1,000.`,
         guess: guess.donorsPaid ?? 0,
         stops: [gave],
-        says: `About ${gave} did. The gift card more than doubled it, and ${1000 - gave} still didn’t give blood at that drive.`,
+        says: `About ${gave} did, more than double. ${1000 - gave} still didn’t give at that drive.`,
         then: 'Next',
       },
     ],
