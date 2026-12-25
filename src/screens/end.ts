@@ -26,22 +26,27 @@ const cite = (s: Source) =>
 
 /** What this doesn't prove, sources, essay. */
 export const end: ScreenMaker = ({ restart }) => {
-  const field = sources.lacetera2014;
   const rawGap = (f.wouldPaid.value - f.wouldFree.value).toFixed(1);
   return {
     el: h(
       'section',
-      { class: 'screen end' },
+      { class: 'screen page end' },
       h('h1', { tabindex: -1 }, 'What this doesn’t prove'),
-      h('p', {}, 'These are answers to a hypothetical question, from ', show(f.students), ' undergraduates.'),
+      h('p', {}, 'The wallets went to people working at front desks, not to people on the street.'),
       h(
         'p',
         {},
-        `In a real field test with ${show(f.donors)} donors, rewards did raise blood donations (`,
-        link(field.url, field.authors),
-        '). Money can matter. This page is about how much we assume it does.',
+        `The two blood rounds had different people and different questions. One is what ${show(f.students)} undergraduates ` +
+          'said they would do. The other is what Red Cross donors in northern Ohio did.',
       ),
-      h('h2', {}, 'What people said, and what they guessed'),
+      h(
+        'p',
+        {},
+        'Some of the Red Cross increase was donors switching from other drives: ' +
+          `about ${show(f.switched)} of it, averaged over all the gift card amounts.`,
+      ),
+      h('p', {}, 'Money can matter. This page is about how much we assume it does.'),
+      h('h2', {}, 'The blood survey: what people said, and what they guessed'),
       h(
         'table',
         {},
@@ -83,7 +88,10 @@ export const end: ScreenMaker = ({ restart }) => {
         'p',
         { class: 'fine' },
         `Percentages are rounded. In the 1998 study, ${whole(f.wouldFree)} and ${whole(f.wouldPaid)} are ` +
-          `${f.wouldFree.value} and ${f.wouldPaid.value.toFixed(1)} before rounding, a gap of ${rawGap} points.`,
+          `${f.wouldFree.value} and ${f.wouldPaid.value.toFixed(1)} before rounding, a gap of ${rawGap} points. ` +
+          `The Red Cross rates are ${f.gaveFree.value}% with no reward and ${f.gavePaid.value}% with the ${show(f.giftCard)} card, ` +
+          'which is the authors’ estimate. They count people who gave blood at the drive on their flyer. ' +
+          `The wallets held $${f.walletMoney.value} or $${f.walletMoreMoney.value}, adjusted to local prices.`,
       ),
       h(
         'div',

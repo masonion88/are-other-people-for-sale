@@ -63,12 +63,12 @@ function readThrough(el: HTMLElement) {
 describe('numbers on the page', () => {
   it('all come from the data file, the guess, or a count of 100', () => {
     vi.useFakeTimers();
-    const answers = { would: { wallet: true, blood: true }, guess: { walletEmpty: 41, walletCash: 41, bloodFree: 41, bloodPaid: 88, donorsPaid: 88 } };
-    const derived = ['10', '10.7', '62.5', '73.2', '19', '4', '12', '5', '13', '987', '1,000']; // worked out from the figures; checked below
+    const answers = { would: { wallet: true, blood: true }, guess: { walletEmpty: 41, walletCash: 38, bloodFree: 41, bloodPaid: 88, donorsPaid: 88 } };
+    const derived = ['10', '10.7', '62.5', '73.2', '19', '4', '12', '5', '13', '987', '1,000', '11']; // worked out from the figures; checked below
     const allowed = new Set([
       ...Object.values(figures).flatMap((f) => [show(f).replace(/[%$]/g, ''), String(f.value)]),
       ...derived,
-      ...['0', '41', '88', '47', '100'],
+      ...['0', '41', '38', '88', '47', '3', '100'],
       ...['1998', '2019'], // years
     ]);
     let all = '';

@@ -85,33 +85,36 @@ canvas { display: block; }
 .mark.yours { z-index: 1; top: 11px; width: 38px; height: 26px; margin-left: 3px; border-width: 3px; background: var(--paper); }
 .mark.here { background: var(--orange); }
 
-/* The ending: your guess and the study's number, standing on two lines. */
+/* The ending: each round's sentence, with your guess and the study's number standing on a line. */
 .gap::before { content: ''; position: fixed; inset: 0; z-index: -2; background: var(--yellow); }
 .gap .bar::before { content: none; }
-.gap h1 { font-size: clamp(24px, 6.8vw, 34px); line-height: 1.14; }
-.pair { position: relative; flex: 1; min-height: 260px; margin: 16px var(--gutter) 0; }
-.pair canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.stand { position: relative; display: flex; align-items: end; font-weight: 700; padding-bottom: 6px; line-height: 28px; }
-.stand::before { content: ''; position: absolute; left: calc(50% - 50vw); width: 100vw; bottom: 34px; height: 6px; background: var(--ink); }
+.round { padding: 14px var(--gutter) 0; }
+.round h2 { font-size: 15px; line-height: 1.3; font-weight: 700; }
+.round p { font-size: 17px; line-height: 1.35; font-weight: 500; text-wrap: pretty; }
+.pair { position: relative; height: 68px; margin-top: 4px; }
+.pair::after { content: ''; position: absolute; left: calc(50% - 50vw); width: 100vw; top: 100%; height: 6px; background: var(--ink); }
+.pair canvas { width: 100%; height: 100%; }
+.labels { display: flex; padding-top: 10px; font-size: 15px; font-weight: 700; line-height: 1.3; }
+.labels span { flex: 1; }
+.gap .bar { margin-top: auto; }
 
 /* A phone held sideways: words on the left, people on the right. */
 @media (max-height: 480px) and (min-width: 560px) {
   #app { width: min(100%, 960px); }
-  .screen:not(.end) { display: grid; grid-template: auto auto 1fr / 284px 1fr; }
-  .screen:not(.end) h1 { font-size: 25px; line-height: 1.12; }
+  .screen:not(.page) { display: grid; grid-template: auto auto 1fr / 284px 1fr; }
+  .screen:not(.page) h1 { font-size: 25px; line-height: 1.12; }
   .said { grid-area: 1 / 1 / 3 / 2; min-height: 0; }
   .setup { font-size: 16px; margin-bottom: 4px; }
-  .field, .pair { grid-area: 1 / 2 / -1 / 3; min-height: 264px; margin-top: 0; }
-  .screen.gap h1 { font-size: 21px; }
-  .screen:not(.end) .bar { grid-area: 3 / 1; align-self: end; gap: 10px; }
-  .screen:not(.end) .bar button { padding: 0 14px; }
-  .screen:not(.end) .bar::before { content: none; }
-  .field::before, .line::before, .stand::before { left: 0; width: 100%; }
+  .field { grid-area: 1 / 2 / -1 / 3; min-height: 264px; margin-top: 0; }
+  .screen:not(.page) .bar { grid-area: 3 / 1; align-self: end; gap: 10px; }
+  .screen:not(.page) .bar button { padding: 0 14px; }
+  .screen:not(.page) .bar::before { content: none; }
+  .field::before, .line::before { left: 0; width: 100%; }
 }
 
 /* Windows high contrast: keep the handle and the marks visible without our colors. */
 @media (forced-colors: active) {
-  .line::before, .stand::before { background: CanvasText; }
+  .line::before, .pair::after { background: CanvasText; }
   .mark.here { background: Highlight; forced-color-adjust: none; }
 }
 

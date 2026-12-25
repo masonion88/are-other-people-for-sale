@@ -80,35 +80,27 @@ export function onTheLine(picked: boolean | null): Stage & { pick(yes: boolean):
   };
 }
 
-/**
- * People on two lines, in rows of ten: the ones your guess says $15 brings in,
- * and the ones it brought in in the study. Drawn at one size, so they compare.
- */
-export function comparison(mine: Person[], study: Person[], onFit: (mineHeight: number, studyHeight: number) => void): Stage {
-  const caption = 40; // the line and the words under it
-  const air = 10;
+/** Two groups on one line: your guess on the left, the study on the right. Drawn at one size, so they compare. */
+export function sideBySide(mine: Person[], study: Person[]): Stage {
   return pixelStage([...mine, ...study], (w, h) => {
-    const rows = Math.max(1, Math.ceil(mine.length / 10));
-    let scale = 2;
-    let studyH = 0;
-    for (scale of sizes(5, 1.6)) {
-      studyH = TALL * scale + air + caption;
-      const mineNeeds = (rows - 1) * 9 * scale + TALL * scale + air + caption;
-      if (108 * scale <= w && mineNeeds <= h - studyH) break;
+    const half = w / 2;
+    const most = Math.max(mine.length, study.length, 1);
+    let scale = 1;
+    let cols = 1;
+    let rows = most;
+    for (scale of sizes(2, 0.6)) {
+      cols = Math.floor((half - 14) / (WIDE * scale));
+      rows = Math.ceil(most / cols);
+      if ((rows - 1) * 8 * scale + (TALL + 1) * scale <= h) break;
     }
-    const mineH = h - studyH;
-    const colW = Math.min(w / 10, WIDE * scale);
-    const rowH = Math.min(WIDE * scale, (mineH - caption - air - TALL * scale) / Math.max(1, rows - 1));
-    onFit(mineH, studyH);
+    const rowH = Math.min(11 * scale, (h - (TALL + 1) * scale) / Math.max(1, rows - 1));
     return {
       scale,
       spot(i) {
         const ours = i < mine.length;
         const k = ours ? i : i - mine.length;
-        return {
-          x: colW * ((k % 10) + 0.5),
-          y: (ours ? mineH : h) - caption - 1 - Math.floor(k / 10) * rowH,
-        };
+        const row = Math.floor(k / cols);
+        return { x: (ours ? 0 : half) + WIDE * scale * ((k % cols) + 0.5 + (row % 2) / 2), y: h - 1 - row * rowH };
       },
     };
   });

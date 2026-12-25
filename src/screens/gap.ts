@@ -1,31 +1,60 @@
 import { h } from '../dom';
-import { comparison, people } from '../crowd/crowd';
-import { figures, whole } from '../data';
-import { gapSentence } from '../gap';
+import { people, sideBySide } from '../crowd/crowd';
+import type { Person } from '../crowd/person';
+import { figures as f, whole } from '../data';
 import type { ScreenMaker } from '../flow';
+import { bloodGap, bloodSentence, donorSentence, gavePaid, walletGap, walletSentence } from '../gap';
 
-/** One plain sentence about your gap, and the people it is about. */
-export const gap: ScreenMaker = ({ answers, next }) => {
-  const guessFree = answers.guess.bloodFree ?? 0;
-  const guessPaid = answers.guess.bloodPaid ?? 0;
-  // The same people who crossed the line between your two guesses, and between the study's two numbers.
-  const mine = people.slice(Math.min(guessFree, guessPaid), Math.max(guessFree, guessPaid));
-  const theirs = people.slice(whole(figures.wouldFree), whole(figures.wouldPaid));
-  const yours = h('p', { class: 'stand' }, guessPaid < guessFree ? 'Your guess, fewer' : 'Your guess');
-  const study = h('p', { class: 'stand' }, 'The study');
-  const both = comparison(mine, theirs, (mineHeight, studyHeight) => {
-    yours.style.height = `${mineHeight}px`;
-    study.style.height = `${studyHeight}px`;
-  });
+/** The people who crossed the line between two numbers. */
+const between = (a: number, b: number): Person[] => people.slice(Math.min(a, b), Math.max(a, b));
+
+const change = (gap: number) => (gap ? `${Math.abs(gap)} ${gap < 0 ? 'fewer' : 'more'}` : 'no change');
+
+/** All three rounds: one plain sentence each, and the people it is about. */
+export const gap: ScreenMaker = ({ answers: { guess }, next }) => {
+  const [empty, cash, free, paid, donors] = [guess.walletEmpty, guess.walletCash, guess.bloodFree, guess.bloodPaid, guess.donorsPaid].map((n) => n ?? 0);
+  const rounds = [
+    {
+      name: 'The lost wallet',
+      says: walletSentence(empty, cash),
+      mine: between(empty, cash),
+      study: between(whole(f.walletEmpty), whole(f.walletCash)),
+      labels: [change(cash - empty), change(walletGap)],
+    },
+    {
+      name: 'Giving blood, in a survey',
+      says: bloodSentence(free, paid),
+      mine: between(free, paid),
+      study: between(whole(f.wouldFree), whole(f.wouldPaid)),
+      labels: [change(paid - free), change(bloodGap)],
+    },
+    {
+      name: 'Giving blood, for real',
+      says: donorSentence(donors),
+      mine: between(0, donors),
+      study: between(0, gavePaid),
+      labels: [String(donors), String(gavePaid)],
+    },
+  ].map((round) => ({ ...round, stage: sideBySide(round.mine, round.study) }));
+
   return {
     el: h(
       'section',
-      { class: 'screen gap' },
-      h('h1', { tabindex: -1 }, gapSentence(guessFree, guessPaid)),
-      // The sentence says it all; the picture repeats it.
-      h('div', { class: 'pair', 'aria-hidden': 'true' }, both.el, yours, study),
+      { class: 'screen page gap' },
+      h('h1', { tabindex: -1 }, 'Your guesses and the studies'),
+      ...rounds.map(({ name, says, labels, stage }) =>
+        h(
+          'section',
+          { class: 'round' },
+          h('h2', {}, name),
+          h('p', {}, says),
+          // The sentence says it all; the picture repeats it.
+          h('div', { class: 'pair', 'aria-hidden': 'true' }, stage.el),
+          h('div', { class: 'labels', 'aria-hidden': 'true' }, h('span', {}, 'Your guess: ', labels[0]), h('span', {}, 'The study: ', labels[1])),
+        ),
+      ),
       h('div', { class: 'bar' }, h('button', { type: 'button', click: next }, 'Next')),
     ),
-    destroy: both.destroy,
+    destroy: () => rounds.forEach(({ stage }) => stage.destroy()),
   };
 };
