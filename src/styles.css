@@ -43,7 +43,8 @@ button[hidden] { display: none; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
 .screen { display: flex; flex-direction: column; }
-.screen > h1, .screen > p { padding: 8px var(--gutter) 0; }
+.screen > h1, .screen > p, .said > * { padding: 8px var(--gutter) 0; }
+.setup { display: block; margin-bottom: 6px; font-size: 17px; line-height: 1.35; font-weight: 500; letter-spacing: 0; text-wrap: pretty; }
 .hint { font-size: 16px; }
 
 /* The field: would above the line, wouldn't below it. */
@@ -75,8 +76,11 @@ canvas { display: block; }
 .guess .crowd { pointer-events: auto; touch-action: pan-y; cursor: grab; }
 
 /* The reveal: where your guess was, and where the crowd is now. */
-.news { min-height: calc(2lh + 8px); text-wrap: balance; }
+/* Room for the longest step, so the crowd doesn't shift when the words change. */
+.said { min-height: 208px; }
+.news { text-wrap: balance; }
 .mark { position: absolute; top: 2px; left: calc(var(--gutter) + (100% - 2 * var(--gutter) - var(--thumb)) * var(--at, 0) / 100); width: var(--thumb); height: var(--thumb); border: 4px solid var(--ink); display: grid; place-items: center; font-size: 14px; font-weight: 700; line-height: 1; }
+.mark[hidden] { display: none; }
 .mark.yours { background: var(--paper); }
 .mark.here { background: var(--orange); }
 
@@ -94,6 +98,8 @@ canvas { display: block; }
   #app { width: min(100%, 960px); }
   .screen:not(.end) { display: grid; grid-template: auto auto 1fr / 284px 1fr; }
   .screen:not(.end) h1 { font-size: 25px; line-height: 1.12; }
+  .said { grid-area: 1 / 1 / 3 / 2; min-height: 0; }
+  .setup { font-size: 16px; margin-bottom: 4px; }
   .field, .pair { grid-area: 1 / 2 / -1 / 3; min-height: 264px; margin-top: 0; }
   .screen.gap h1 { font-size: 21px; }
   .screen:not(.end) .bar { grid-area: 3 / 1; align-self: end; gap: 10px; }

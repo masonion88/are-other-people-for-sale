@@ -1,105 +1,105 @@
-import { h } from '../dom';
+import { h, heading } from '../dom';
 import { crowd } from '../crowd/crowd';
-import { figures, show, sources, whole } from '../data';
 import type { ScreenMaker } from '../flow';
 import { isStill } from '../motion';
+import type { Reveal } from '../rounds';
 
 /** Long enough to see where your guess stood before anyone moves. */
 const PAUSE = 1000;
 /** How long the whole crossing takes, however far apart the two numbers are. */
 const CROSSING = 1500;
+/** Between stops, when a step has more than one. */
+const REST = 900;
 
-/** The crowd moves from your guess to the study's number. Free first, then $15. */
-export const reveal: ScreenMaker = ({ answers, next }) => {
-  const price = show(figures.payment);
-  const rounds = [
-    {
-      asked: (n: number) => `You said ${answers.would.blood ? 'yes' : 'no'}. You guessed ${n} of 100 others would.`,
-      guess: answers.guess.bloodFree ?? 0,
-      found: whole(figures.wouldFree),
-      says: `In a ${sources.miller1998.year} study of ${show(figures.students)} students, ${show(figures.wouldFree)} said yes.`,
-      then: `Now for ${price}`,
-    },
-    {
-      asked: (n: number) => `For ${price}, you guessed ${n} of 100.`,
-      guess: answers.guess.bloodPaid ?? 0,
-      found: whole(figures.wouldPaid),
-      says: `In the study, ${show(figures.wouldPaid)} said yes.`,
-      then: 'Next',
-    },
-  ];
+/** The crowd moves from your guess to what the study found, one step at a time. */
+export const reveal =
+  ({ yes, no, beats }: Reveal): ScreenMaker =>
+  ({ answers, next }) => {
+    const steps = beats(answers);
+    let step = 0;
+    let timer = 0;
+    let at = steps[0].guess ?? 0;
+    const people = crowd(at);
+    const title = h('h1', { tabindex: -1 });
+    const news = h('p', { class: 'news', role: 'status' });
+    const above = h('b');
+    const below = h('b');
+    const yours = h('span', { class: 'mark yours' }, 'you');
+    const here = h('span', { class: 'mark here' });
+    const button = h('button', { type: 'button', click: onward });
 
-  let round = 0;
-  let timer = 0;
-  const people = crowd(rounds[0].guess);
-  const title = h('h1', { tabindex: -1 });
-  const news = h('p', { class: 'news', role: 'status' });
-  const would = h('b');
-  const wouldnt = h('b');
-  const yours = h('span', { class: 'mark yours' }, 'you');
-  const here = h('span', { class: 'mark here' });
-  const button = h('button', { type: 'button', click: onward });
+    function place(n: number, jump = false) {
+      at = n;
+      people.set(n, jump);
+      above.textContent = String(n);
+      below.textContent = String(100 - n);
+      here.style.setProperty('--at', String(n));
+    }
 
-  function place(n: number, jump = false) {
-    people.set(n, jump);
-    would.textContent = String(n);
-    wouldnt.textContent = String(100 - n);
-    here.style.setProperty('--at', String(n));
-  }
+    /** Go to each stop in turn. */
+    function visit([to, ...rest]: number[]) {
+      const onArrival = () => {
+        if (rest.length) timer = window.setTimeout(() => visit(rest), REST);
+      };
+      const from = at;
+      const far = Math.abs(to - from);
+      if (!far || isStill()) {
+        place(to);
+        return onArrival();
+      }
+      const beat = Math.min(90, CROSSING / far);
+      const start = performance.now();
+      const move = () => {
+        const n = Math.min(far, 1 + Math.floor((performance.now() - start) / beat));
+        place(from + Math.sign(to - from) * n);
+        if (n < far) timer = window.setTimeout(move, beat);
+        else onArrival();
+      };
+      move();
+    }
 
-  function cross(from: number, to: number) {
-    if (from === to || isStill()) return place(to);
-    const step = Math.sign(to - from);
-    const beat = Math.min(90, CROSSING / Math.abs(to - from));
-    const start = performance.now();
-    const move = () => {
-      const n = Math.min(Math.abs(to - from), 1 + Math.floor((performance.now() - start) / beat));
-      place(from + step * n);
-      if (from + step * n !== to) timer = window.setTimeout(move, beat);
-    };
-    move();
-  }
-
-  function begin(first: boolean) {
-    const { asked, guess, found, says, then } = rounds[round];
-    clearTimeout(timer);
-    title.textContent = asked(guess);
-    news.textContent = '';
-    button.textContent = then;
-    yours.style.setProperty('--at', String(guess));
-    place(guess, first);
-    timer = window.setTimeout(() => {
-      news.textContent = says;
-      cross(guess, found);
-    }, PAUSE);
-  }
-
-  function onward() {
-    if (round === rounds.length - 1) return next();
-    round++;
-    begin(false);
-    title.focus();
-  }
-
-  begin(true);
-  return {
-    el: h(
-      'section',
-      { class: 'screen' },
-      title,
-      news,
-      h(
-        'div',
-        { class: 'field' },
-        h('p', { class: 'side would' }, would, ' would'),
-        people.el,
-        h('div', { class: 'line', 'aria-hidden': 'true' }, yours, here),
-      ),
-      h('div', { class: 'bar' }, h('p', { class: 'side' }, wouldnt, ' wouldn’t'), button),
-    ),
-    destroy() {
+    function begin(first: boolean) {
+      const { setup, title: text, guess, stops, says, then } = steps[step];
       clearTimeout(timer);
-      people.destroy();
-    },
+      title.replaceChildren(...heading(setup, text));
+      news.textContent = '';
+      button.textContent = then;
+      yours.hidden = guess === null;
+      if (guess !== null) {
+        yours.style.setProperty('--at', String(guess));
+        place(guess, first);
+      }
+      timer = window.setTimeout(() => {
+        news.textContent = says;
+        visit(stops);
+      }, PAUSE);
+    }
+
+    function onward() {
+      if (step === steps.length - 1) return next();
+      step++;
+      begin(false);
+      title.focus();
+    }
+
+    begin(true);
+    return {
+      el: h(
+        'section',
+        { class: 'screen' },
+        h('div', { class: 'said' }, title, news),
+        h(
+          'div',
+          { class: 'field' },
+          h('p', { class: 'side would' }, above, ` ${yes}`),
+          people.el,
+          h('div', { class: 'line', 'aria-hidden': 'true' }, yours, here),
+        ),
+        h('div', { class: 'bar' }, h('p', { class: 'side' }, below, ` ${no}`), button),
+      ),
+      destroy() {
+        clearTimeout(timer);
+        people.destroy();
+      },
+    };
   };
-};

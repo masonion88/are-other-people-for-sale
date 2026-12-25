@@ -40,9 +40,29 @@ describe('the build block', () => {
   });
 });
 
+/** Above the line plus below it is always everyone. */
+function checkCount(el: HTMLElement) {
+  const count = (q: string) => Number(el.querySelector(q)!.textContent!.replace(/,/g, ''));
+  if (el.querySelector('.side')) expect(count('.side.would b') + count('.bar .side b')).toBe(100);
+}
+
+/** Press through every step of a reveal and collect what it says. Other screens have one step. */
+function readThrough(el: HTMLElement) {
+  if (!el.querySelector('.news')) return '';
+  let text = '';
+  for (let i = 0; i < 4; i++) {
+    vi.advanceTimersByTime(8000);
+    checkCount(el);
+    text += ['h1', '.news', '.side.would', '.bar button'].map((q) => ` ${el.querySelector(q)!.textContent}`).join('');
+    el.querySelector<HTMLButtonElement>('.bar button')!.click();
+  }
+  return text;
+}
+
 describe('numbers on the page', () => {
   it('all come from the data file, the guess, or a count of 100', () => {
-    const answers = { would: { blood: true }, guess: { bloodFree: 41, bloodPaid: 88 } };
+    vi.useFakeTimers();
+    const answers = { would: { wallet: true, blood: true }, guess: { walletEmpty: 41, walletCash: 41, bloodFree: 41, bloodPaid: 88 } };
     const derived = ['10', '10.7', '62.5', '73.2', '19', '4', '12']; // worked out from the figures; checked below
     const allowed = new Set([
       ...Object.values(figures).flatMap((f) => [show(f).replace(/[%$]/g, ''), String(f.value)]),
@@ -50,15 +70,22 @@ describe('numbers on the page', () => {
       ...['0', '41', '88', '47', '100'],
       ...['1998', '2019'], // years
     ]);
+    let all = '';
     for (const make of screens) {
       const { el } = make({ answers, next() {}, restart() {} });
+      const steps = readThrough(el);
+      checkCount(el);
+      el.querySelector('.bar .side')?.remove(); // the rest of the crowd
       el.querySelector('.cites')?.remove(); // volume and page numbers
       const words = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-      let text = '';
+      let text = steps;
       while (words.nextNode()) text += ` ${words.currentNode.textContent}`; // keep table cells apart
       const found = text.match(/\d[\d,]*(\.\d+)?/g) ?? [];
+      all += text;
       for (const n of found.map((n) => n.replace(/,$/, ''))) expect(allowed, `${n} in "${text}"`).toContain(n);
     }
+    expect(all).toContain('72 with $94'); // the last step was read too
+    vi.useRealTimers();
   });
 
   it('works out the overshoots from the figures', () => {

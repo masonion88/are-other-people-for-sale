@@ -1,5 +1,6 @@
 import { h } from './dom';
 import { isStill, onMotionChange, setStill, systemStill } from './motion';
+import { blood, wallet } from './rounds';
 import { ask } from './screens/ask';
 import { guess } from './screens/guess';
 import { reveal } from './screens/reveal';
@@ -7,9 +8,9 @@ import { gap } from './screens/gap';
 import { end } from './screens/end';
 
 /** The yes or no questions, about you. */
-export type Question = 'blood';
+export type Question = 'wallet' | 'blood';
 /** The guesses, about other people. */
-export type Guess = 'bloodFree' | 'bloodPaid';
+export type Guess = 'walletEmpty' | 'walletCash' | 'bloodFree' | 'bloodPaid';
 
 /** Everything the page knows about you. It lives here until you leave or refresh. */
 export interface Answers {
@@ -31,15 +32,24 @@ export interface Screen {
 export type ScreenMaker = (ctx: Ctx) => Screen;
 
 export const screens: ScreenMaker[] = [
-  ask,
-  guess('bloodFree'),
-  guess('bloodPaid'),
-  reveal,
+  ask(wallet.ask),
+  guess(wallet.empty),
+  guess(wallet.cash),
+  reveal(wallet.reveal),
+
+  ask(blood.ask),
+  guess(blood.free),
+  guess(blood.paid),
+  reveal(blood.reveal),
+
   gap,
   end,
 ];
 
-const blank = (): Answers => ({ would: { blood: null }, guess: { bloodFree: null, bloodPaid: null } });
+const blank = (): Answers => ({
+  would: { wallet: null, blood: null },
+  guess: { walletEmpty: null, walletCash: null, bloodFree: null, bloodPaid: null },
+});
 
 export function startFlow(root: HTMLElement) {
   let at = 0;

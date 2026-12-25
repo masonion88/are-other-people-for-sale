@@ -6,7 +6,7 @@
  * where you found it. If a source won't open, leave it false. Never guess.
  */
 
-export type SourceId = 'miller1998' | 'brick2021' | 'lacetera2011';
+export type SourceId = 'cohn2019' | 'miller1998' | 'brick2021' | 'lacetera2011';
 
 export interface Source {
   authors: string;
@@ -20,7 +20,7 @@ export interface Source {
 export interface Figure {
   /** As exact as the source gives it. The page rounds it. */
   value: number;
-  unit: 'percent' | 'people' | 'dollars';
+  unit: 'percent' | 'count' | 'dollars';
   what: string;
   source: SourceId;
   /** Where in the source the number is. */
@@ -31,6 +31,13 @@ export interface Figure {
 }
 
 export const sources: Record<SourceId, Source> = {
+  cohn2019: {
+    authors: 'Cohn, Maréchal, Tannenbaum & Zünd',
+    year: 2019,
+    title: 'Civic honesty around the globe',
+    published: 'Science, 365(6448), 70–73',
+    url: 'https://doi.org/10.1126/science.aau8712',
+  },
   miller1998: {
     authors: 'Miller & Ratner',
     year: 1998,
@@ -56,6 +63,9 @@ export const sources: Record<SourceId, Source> = {
   },
 };
 
+// science.org would not open, so the full text was read from an archived copy of Science's own page:
+// https://web.archive.org/web/20190705005244/https://science.sciencemag.org/content/365/6448/70.full.txt
+const paper2019 = 'Claude, 2026-12-25, against an archived copy of the full text';
 // Full text read from an archived copy of the co-author's own page:
 // https://web.archive.org/web/20170810020828/https://www.rhsmith.umd.edu/files/Documents/Faculty/TheDisparityBetweenTheActualAndAssumedPowerOfSelf-Interest.pdf
 const paper1998 = 'Claude, 2026-12-24, against the full text of the paper';
@@ -65,6 +75,88 @@ const recount = 'Claude, 2026-12-24, against Table 4 and a recount of the raw an
 const figure = (f: Figure) => f;
 
 export const figures = {
+  wallets: figure({
+    value: 17_303,
+    unit: 'count',
+    what: 'Wallets handed in',
+    source: 'cohn2019',
+    where: 'Main text, first paragraph on the design',
+    verified: true,
+    checked: paper2019,
+  }),
+  countries: figure({
+    value: 40,
+    unit: 'count',
+    what: 'Countries the wallets were handed in',
+    source: 'cohn2019',
+    where: 'Main text, first paragraph on the design',
+    verified: true,
+    checked: paper2019,
+  }),
+  walletMoney: figure({
+    value: 13.45,
+    unit: 'dollars',
+    what: 'Money in the wallet, adjusted to local prices',
+    source: 'cohn2019',
+    where: 'Main text, on the NoMoney and Money conditions',
+    verified: true,
+    checked: paper2019,
+  }),
+  walletMoreMoney: figure({
+    value: 94.15,
+    unit: 'dollars',
+    what: 'Money in the wallet in the larger condition, run in the US, the UK and Poland',
+    source: 'cohn2019',
+    where: 'Main text, on the BigMoney condition, and Fig. 2',
+    verified: true,
+    checked: paper2019,
+  }),
+  walletEmpty: figure({
+    value: 40,
+    unit: 'percent',
+    what: 'Empty wallets whose owner was contacted, 40 countries',
+    source: 'cohn2019',
+    where: 'Main text, on Fig. 1',
+    verified: true,
+    checked: paper2019,
+  }),
+  walletCash: figure({
+    value: 51,
+    unit: 'percent',
+    what: 'Wallets with $13.45 whose owner was contacted, 40 countries',
+    source: 'cohn2019',
+    where: 'Main text, on Fig. 1',
+    verified: true,
+    checked: paper2019,
+  }),
+  threeEmpty: figure({
+    value: 46,
+    unit: 'percent',
+    what: 'Empty wallets whose owner was contacted, US, UK and Poland together',
+    source: 'cohn2019',
+    where: 'Main text, on Fig. 2',
+    verified: true,
+    checked: paper2019,
+  }),
+  threeCash: figure({
+    value: 61,
+    unit: 'percent',
+    what: 'Wallets with $13.45 whose owner was contacted, US, UK and Poland together',
+    source: 'cohn2019',
+    where: 'Main text, on Fig. 2',
+    verified: true,
+    checked: paper2019,
+  }),
+  threeMore: figure({
+    value: 72,
+    unit: 'percent',
+    what: 'Wallets with $94.15 whose owner was contacted, US, UK and Poland together',
+    source: 'cohn2019',
+    where: 'Main text, on Fig. 2',
+    verified: true,
+    checked: paper2019,
+  }),
+
   payment: figure({
     value: 15,
     unit: 'dollars',
@@ -76,7 +168,7 @@ export const figures = {
   }),
   students: figure({
     value: 56,
-    unit: 'people',
+    unit: 'count',
     what: 'Undergraduates in Study 1',
     source: 'miller1998',
     where: 'Study 1, Participants, p. 54',
@@ -122,7 +214,7 @@ export const figures = {
 
   usPeople: figure({
     value: 799,
-    unit: 'people',
+    unit: 'count',
     what: 'US sample (800 took part; the authors left out one who gave their age as 11)',
     source: 'brick2021',
     where: 'Table 4 and Participants',
@@ -167,7 +259,7 @@ export const figures = {
   }),
   ukPeople: figure({
     value: 799,
-    unit: 'people',
+    unit: 'count',
     what: 'UK sample',
     source: 'brick2021',
     where: 'Table 4 and Participants',
@@ -213,7 +305,7 @@ export const figures = {
 
   fieldTest: figure({
     value: 100_000,
-    unit: 'people',
+    unit: 'count',
     what: 'People in the field test (the source says "nearly 100,000")',
     source: 'lacetera2011',
     where: 'Abstract',
@@ -228,7 +320,7 @@ export type FigureId = keyof typeof figures;
 export const whole = (f: Figure) => Math.round(f.value);
 
 export const show = (f: Figure) =>
-  f.unit === 'percent' ? `${whole(f)}%` : f.unit === 'dollars' ? `$${f.value}` : f.value.toLocaleString('en-US');
+  f.unit === 'percent' ? `${whole(f)}%` : f.unit === 'dollars' ? `$${whole(f)}` : f.value.toLocaleString('en-US');
 
 /** The names of every figure nobody has checked yet. */
 export const unverified = (all: Record<string, Figure> = figures) =>

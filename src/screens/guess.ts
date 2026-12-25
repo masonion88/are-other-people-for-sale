@@ -1,17 +1,17 @@
-import { h } from '../dom';
+import { h, heading } from '../dom';
 import { crowd } from '../crowd/crowd';
-import { figures, show } from '../data';
-import type { Guess, ScreenMaker } from '../flow';
+import type { ScreenMaker } from '../flow';
+import type { GuessAsk } from '../rounds';
 
-/** How many of them would? The line between them is the slider. */
+/** How many of them? The line between them is the slider. */
 export const guess =
-  (which: Guess): ScreenMaker =>
+  ({ id, setup, text, yes, no }: GuessAsk): ScreenMaker =>
   ({ answers, next }) => {
     // Nobody starts above the line, so the page doesn't suggest a number. Coming back keeps your guess.
-    const before = answers.guess[which];
+    const before = answers.guess[id];
     const people = crowd(before ?? 0);
-    const would = h('b');
-    const wouldnt = h('b');
+    const above = h('b');
+    const below = h('b');
     const done = h('button', { type: 'button', click: next, disabled: before === null }, 'Next');
     const slider = h('input', {
       type: 'range',
@@ -25,16 +25,16 @@ export const guess =
     });
 
     function place(n: number) {
-      answers.guess[which] = n;
+      answers.guess[id] = n;
       done.disabled = false;
       write(n);
       people.set(n);
     }
 
     function write(n: number) {
-      would.textContent = String(n);
-      wouldnt.textContent = String(100 - n);
-      slider.setAttribute('aria-valuetext', `${n} of 100 would`);
+      above.textContent = String(n);
+      below.textContent = String(100 - n);
+      slider.setAttribute('aria-valuetext', `${n} of 100 ${yes}`);
     }
     write(before ?? 0);
 
@@ -70,16 +70,16 @@ export const guess =
       el: h(
         'section',
         { class: 'screen' },
-        h('h1', { tabindex: -1 }, `How many of these 100 people would give blood for ${which === 'bloodFree' ? 'free' : show(figures.payment)}?`),
+        h('h1', { tabindex: -1 }, ...heading(setup, text)),
         h('p', { id: 'hint', class: 'hint' }, 'Drag the line to guess.', h('span', { class: 'sr' }, ' You can also use the arrow keys.')),
         h(
           'div',
           { class: 'field guess' },
-          h('p', { class: 'side would' }, would, ' would'),
+          h('p', { class: 'side would' }, above, ` ${yes}`),
           people.el,
           h('div', { class: 'line' }, h('label', { for: 'guess', class: 'sr' }, 'Your guess'), slider),
         ),
-        h('div', { class: 'bar' }, h('p', { class: 'side' }, wouldnt, ' wouldn’t'), done),
+        h('div', { class: 'bar' }, h('p', { class: 'side' }, below, ` ${no}`), done),
       ),
       destroy: people.destroy,
     };

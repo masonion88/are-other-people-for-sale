@@ -16,6 +16,26 @@ const drag = (n: number) => {
   slider.dispatchEvent(new Event('input', { bubbles: true }));
 };
 
+const playWallet = async () => {
+  await press('Yes');
+  drag(38);
+  await press('Next');
+  drag(50);
+  await press('Next');
+  await press('Now with $13');
+  await press('And with $94?');
+  await press('Next');
+};
+const playBlood = async () => {
+  await press('Yes');
+  drag(38);
+  await press('Next');
+  drag(50);
+  await press('Next');
+  await press('Now for $15');
+  await press('Next');
+};
+
 beforeEach(() => {
   window.scrollTo = vi.fn() as never;
   document.body.innerHTML = '<div id="app"></div>';
@@ -23,15 +43,26 @@ beforeEach(() => {
 });
 
 describe('the flow', () => {
-  it('has six screens', () => expect(screens).toHaveLength(6));
+  it('has ten screens', () => expect(screens).toHaveLength(10));
 
   it('asks you first, then asks about the crowd', async () => {
-    expect(heading()).toBe('Would you give blood for free?');
+    expect(heading()).toBe('You work a front desk and someone hands you a lost wallet. Would you contact the owner?');
     await press('No');
-    expect(heading()).toContain('for free?');
+    expect(heading()).toBe('Researchers handed lost wallets to people at front desks. How many of 100 contacted the owner when it was empty?');
     drag(38);
     await press('Next');
-    expect(heading()).toContain('for $15?');
+    expect(heading()).toBe('How many of 100 did when it had about $13 in it?');
+  });
+
+  it('goes from the wallet to the blood questions', async () => {
+    await playWallet();
+    expect(heading()).toBe('Would you give blood for free?');
+    await press('Yes');
+    expect(heading()).toBe('How many of these 100 people would give blood for free?');
+    drag(38);
+    expect($('input').getAttribute('aria-valuetext')).toBe('38 of 100 would');
+    await press('Next');
+    expect(heading()).toBe('How many of these 100 people would give blood for $15?');
   });
 
   it('waits for a guess before moving on, and accepts zero as one', async () => {
@@ -47,7 +78,7 @@ describe('the flow', () => {
     expect([...document.querySelectorAll('button')].find((b) => b.textContent === 'Back')!.hidden).toBe(true);
     await press('Yes');
     await press('Back');
-    expect(heading()).toBe('Would you give blood for free?');
+    expect(heading()).toContain('Would you contact the owner?');
   });
 
   it('puts focus on each new heading', async () => {
@@ -58,7 +89,7 @@ describe('the flow', () => {
   it('says the guess in words for a screen reader', async () => {
     await press('Yes');
     drag(38);
-    expect($('input').getAttribute('aria-valuetext')).toBe('38 of 100 would');
+    expect($('input').getAttribute('aria-valuetext')).toBe('38 of 100 did');
   });
 
   it('keeps your guess when you come back to it, and forgets it when you start again', async () => {
@@ -70,8 +101,10 @@ describe('the flow', () => {
     await press('Next');
     drag(50);
     await press('Next');
-    await press('Now for $15');
+    await press('Now with $13');
+    await press('And with $94?');
     await press('Next');
+    await playBlood();
     await press('Next');
     expect(heading()).toBe('What this doesn’t prove');
     await press('Start again');
