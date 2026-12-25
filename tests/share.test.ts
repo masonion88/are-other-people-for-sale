@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { siteAddress } from '../src/config';
-import { figures, per1000, show, whole } from '../src/data';
+import { figures, show } from '../src/data';
 import type { Answers } from '../src/flow';
-import { gap } from '../src/screens/gap';
-import { drawGuesses, shareOrSave } from '../src/share';
+import { gap } from '../src/scenes/gap';
+import { drawPoster, shareOrSave } from '../src/share';
+import { real, theirs } from '../src/story';
 
-const guess: Answers['guess'] = { walletEmpty: 91, walletCash: 92, bloodFree: 93, bloodPaid: 94, donorsPaid: 95 };
+const guess: Answers['guess'] = { wallet: [91, 92, 93], donors: 987, blood: [94, 95] };
 const picture = new Blob(['png'], { type: 'image/png' });
-const settle = () => new Promise((done) => setTimeout(done));
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -17,7 +17,13 @@ afterEach(() => {
 /** A canvas that only remembers the words written on it. */
 function listen() {
   const words: string[] = [];
-  const ctx = new Proxy({}, { get: (_, name) => (name === 'fillText' ? (text: string) => words.push(text) : () => {}), set: () => true });
+  const does: Record<string, unknown> = {
+    fillText: (text: string) => words.push(text),
+    measureText: (text: string) => ({ width: text.length * 10 }),
+    getImageData: () => ({ data: [] }),
+    createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+  };
+  const ctx = new Proxy({}, { get: (_, name) => does[name as string] ?? (() => {}), set: () => true });
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as never);
   vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done) => done(picture));
   return words;
@@ -29,23 +35,15 @@ const watchSave = () => {
   return vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 };
 
-describe('the picture', () => {
-  it('shows all five guesses and where to play', async () => {
+describe('the poster', () => {
+  it('shows all six guesses and where to play, and never an answer', async () => {
     const words = listen();
-    expect(await drawGuesses(guess)).toBe(picture);
-    for (const n of Object.values(guess)) expect(words.join(' ')).toContain(`: ${n}`);
+    expect(await drawPoster(document.createElement('canvas'), guess)).toBe(picture);
     expect(words).toContain(siteAddress);
-  });
-
-  it('never shows an answer', async () => {
-    const words = listen();
-    await drawGuesses(guess);
-    const numbers = words.join(' ').match(/\$?\d[\d,]*/g)!;
-    const asked = ['100', '1,000', show(figures.walletMoney), show(figures.payment), show(figures.giftCard)];
-    expect(numbers.filter((n) => !asked.includes(n)).sort()).toEqual(Object.values(guess).map(String).sort());
-    const { walletEmpty, walletCash, wouldFree, wouldPaid, gavePaid } = figures;
-    for (const answer of [walletEmpty, walletCash, wouldFree, wouldPaid].map(whole).concat(per1000(gavePaid)))
-      expect(numbers).not.toContain(String(answer));
+    const numbers = words.join(' ').match(/\$?\d[\d,]*/g)!.map((n) => n.replace(/,$/, ''));
+    const asked = ['100', '1,000', ...[figures.walletMoney, figures.walletMoreMoney, figures.payment, figures.giftCard].map(show)];
+    expect(numbers.filter((n) => !asked.includes(n)).sort()).toEqual(['91', '92', '93', '94', '95', '987']);
+    for (const answer of [...Object.values(real), ...Object.values(theirs)].flat()) expect(numbers).not.toContain(String(answer));
   });
 });
 
@@ -75,10 +73,11 @@ describe('sending it', () => {
 
   it('says so when it saves, and when it can’t', async () => {
     const press = async () => {
-      const { el } = gap({ answers: { would: { wallet: true, blood: true }, guess }, next() {}, restart() {} });
+      const { el } = gap({ answers: { would: { wallet: true, blood: true }, guess }, world: null as never, next() {}, restart() {} });
       const button = [...el.querySelectorAll('button')].find((b) => b.textContent === 'Save my guesses')!;
+      const before = el.querySelector('.note')!.textContent;
       button.click();
-      await settle();
+      await vi.waitFor(() => expect(el.querySelector('.note')!.textContent).not.toBe(before));
       return el.querySelector('.note')!.textContent;
     };
     expect(await press()).toBe('This browser can’t make the image.'); // the test browser has no canvas

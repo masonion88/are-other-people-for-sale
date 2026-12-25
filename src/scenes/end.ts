@@ -28,24 +28,32 @@ const cite = (s: Source) =>
 export const end: ScreenMaker = ({ restart }) => {
   const rawGap = (f.wouldPaid.value - f.wouldFree.value).toFixed(1);
   return {
+    page: true,
     el: h(
       'section',
-      { class: 'screen page end' },
+      { class: 'read end' },
       h('h1', { tabindex: -1 }, 'What this doesn’t prove'),
       h('p', {}, 'The wallets went to people working at front desks, not to people on the street.'),
       h(
         'p',
         {},
-        `The two blood rounds had different people and different questions. One is what ${show(f.students)} undergraduates ` +
+        `The ${show(f.guessers)} people were offered a bonus for the closest guess. They and the ${show(f.economists)} economists guessed about the US only. The line that goes up is the US, the UK and Poland together. ` +
+          'In the picture of the countries, which two blocks stay pale doesn’t say which countries they were.',
+      ),
+      h(
+        'p',
+        {},
+        `The two blood questions had different people and different questions. One is what ${show(f.students)} undergraduates ` +
           'said they would do. The other is what Red Cross donors in northern Ohio did.',
       ),
       h(
         'p',
         {},
-        'Some of the Red Cross increase was donors switching from other drives: ' +
+        'Those donors had all given in the past two years, and most of them gave nowhere that day. ' +
+          'Some of the increase was donors switching from other drives: ' +
           `about ${show(f.switched)} of it, averaged over all the gift card amounts.`,
       ),
-      h('p', {}, 'Money can matter. This page is about how much we assume it does.'),
+      h('p', {}, 'Money can matter. “Less than we think” is about how much we assume it does.'),
       h('h2', {}, 'The blood survey: what people said, and what they guessed'),
       h(
         'table',
@@ -77,7 +85,7 @@ export const end: ScreenMaker = ({ restart }) => {
         'p',
         {},
         `The question was asked again of ${show(f.usPeople)} people in the US and ${show(f.ukPeople)} in the UK. ` +
-          'Each time, people overestimated the pull of money, but not by the same amount: ' +
+          'Each time, people overestimated the pull of money on others, but not by the same amount: ' +
           `about ${overshoot(f.guessedFree, f.guessedPaid, f.wouldFree, f.wouldPaid)} points among the students, ` +
           `${overshoot(f.usGuessedFree, f.usGuessedPaid, f.usWouldFree, f.usWouldPaid)} in the US ` +
           `and ${overshoot(f.ukGuessedFree, f.ukGuessedPaid, f.ukWouldFree, f.ukWouldPaid)} in the UK.`,

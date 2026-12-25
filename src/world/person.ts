@@ -98,11 +98,11 @@ export function makePerson(seed: number): Person {
   };
 }
 
-/** You, on the yes or no screens: not printed yet. */
+/** You: plain paper, so you stand out in a crowd of ink. */
 export const you: Person = {
   ...makePerson(1),
-  skin: PAPER, top: PAPER, hair: PAPER, legs: PAPER,
-  headW: 6, headH: 5, bodyW: 6, bodyH: 4, legH: 2, headShape: 0, hairStyle: 0, pattern: 0,
+  skin: PAPER, top: 4, hair: LINE, legs: LINE,
+  headW: 6, headH: 5, bodyW: 6, bodyH: 4, legH: 2, headShape: 0, hairStyle: 1, pattern: 0,
   dress: false, glasses: false, beard: false, scarf: false, bag: false, chair: false,
   eyes: 1, mouth: 0, side: 1, habit: 'breathe', period: 1100, phase: 0, blink: 3100,
 };

@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { figures, per1000, show, sources, unverified, type Figure } from '../src/data';
+import { figures, per1000, show, sources, unverified, whole, type Figure } from '../src/data';
 import { screens } from '../src/flow';
 import { requireVerified } from '../scripts/require-verified';
+import { real, theirs } from '../src/story';
+import { answers, stage } from './helpers';
 
 beforeEach(() => {
   window.scrollTo = vi.fn() as never;
@@ -40,63 +42,44 @@ describe('the build block', () => {
   });
 });
 
-/** Above the line plus below it is always everyone. */
-function checkCount(el: HTMLElement) {
-  const count = (q: string) => Number(el.querySelector(q)!.textContent!.replace(/,/g, ''));
-  if (el.querySelector('.side')) expect(count('.side.would b') + count('.bar .side b')).toBe(total(el));
-}
-const total = (el: HTMLElement) => (/of 1,000/.test(el.textContent!) ? 1000 : 100);
-
-/** Press through every step of a reveal and collect what it says. Other screens have one step. */
-function readThrough(el: HTMLElement) {
-  if (!el.querySelector('.news')) return '';
-  let text = '';
-  for (let i = 0; i < 4; i++) {
-    vi.advanceTimersByTime(8000);
-    checkCount(el);
-    text += ['h1', '.news', '.side.would', '.bar button'].map((q) => ` ${el.querySelector(q)!.textContent}`).join('');
-    el.querySelector<HTMLButtonElement>('.bar button')!.click();
-  }
-  return text;
-}
-
 describe('numbers on the page', () => {
-  it('all come from the data file, the guess, or a count of 100', () => {
-    vi.useFakeTimers();
-    const answers = { would: { wallet: true, blood: true }, guess: { walletEmpty: 41, walletCash: 38, bloodFree: 41, bloodPaid: 88, donorsPaid: 88 } };
-    const derived = ['10', '10.7', '62.5', '73.2', '19', '4', '12', '5', '13', '987', '1,000', '11']; // worked out from the figures; checked below
+  it('all come from the data file, your guesses, or a sum of the two', async () => {
+    const mine = answers([41, 38, 7], 640, [21, 88]);
+    // Worked out from the figures: out of 1,000, the gaps, and the overshoots checked below.
+    const derived = ['5', '8', '10', '13', '987', '26', '10.7', '62.5', '73.2', '19', '4', '12', '1,000'];
     const allowed = new Set([
-      ...Object.values(figures).flatMap((f) => [show(f).replace(/[%$]/g, ''), String(f.value)]),
+      ...Object.values(figures).flatMap((f) => [show(f).replace(/[%$]/g, ''), String(f.value), String(whole(f))]),
       ...derived,
-      ...['0', '41', '38', '88', '47', '3', '100'],
+      ...['41', '38', '7', '640', '21', '88', '34', '67', '0', '100'], // guesses, and the gaps between them
       ...['1998', '2019'], // years
     ]);
     let all = '';
     for (const make of screens) {
-      const { el } = make({ answers, next() {}, restart() {} });
-      const steps = readThrough(el);
-      checkCount(el);
-      el.querySelector('.bar .side')?.remove(); // the rest of the crowd
+      const { screen } = stage(make, mine);
+      await new Promise((done) => setTimeout(done)); // everything is still, so reveals finish at once
+      const el = screen.el;
       el.querySelector('.cites')?.remove(); // volume and page numbers
       const words = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-      let text = steps;
+      let text = '';
       while (words.nextNode()) text += ` ${words.currentNode.textContent}`; // keep table cells apart
-      const found = text.match(/\d[\d,]*(\.\d+)?/g) ?? [];
       all += text;
-      for (const n of found.map((n) => n.replace(/,$/, ''))) expect(allowed, `${n} in "${text}"`).toContain(n);
+      for (const n of text.match(/\d[\d,]*(\.\d+)?/g) ?? []) expect(allowed, `${n} in "${text}"`).toContain(n.replace(/,$/, ''));
     }
-    expect(all).toContain('72 with $94'); // the last step was read too
-    vi.useRealTimers();
+    for (const said of ['It went up.', '13 did.', 'only 18%', 'only 33 of 100']) expect(all).toContain(said); // the reveals were read too
   });
 
   it('turns the Red Cross rates into people out of 1,000', () => {
-    expect(per1000(figures.gaveFree)).toBe(5);
+    expect(real.donors).toEqual([5, 8, 10, 13]);
     expect(per1000(figures.gavePaid)).toBe(13);
-    expect(figures.gavePaid.value / figures.gaveFree.value).toBeGreaterThan(2); // "more than double"
+  });
+
+  it('has the numbers the pictures show', () => {
+    expect([real.wallet, real.blood, theirs.wallet, theirs.blood]).toEqual([[46, 61, 72], [63, 73], [73, 65, 55], [33, 62]]);
+    expect(figures.saidDown.value).toBeGreaterThan(50); // "so did most people"
   });
 
   it('works out the overshoots from the figures', () => {
-    const { el } = screens.at(-1)!({ answers: null as never, next() {}, restart() {} });
+    const { el } = screens.at(-1)!({ answers: null as never, world: null as never, next() {}, restart() {} });
     const f = figures;
     const over = (gf: Figure, gp: Figure, wf: Figure, wp: Figure) => Math.round(gp.value - gf.value - wp.value + wf.value);
     expect(el.textContent).toContain(

@@ -1,119 +1,108 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Answers } from '../src/flow';
+import { screens } from '../src/flow';
 import { setStill } from '../src/motion';
-import { blood, donors, wallet, type Reveal } from '../src/rounds';
-import { reveal } from '../src/screens/reveal';
+import { answers, stage } from './helpers';
 
-const show = (spec: Reveal, answers: Answers) => {
-  const next = vi.fn();
-  const screen = reveal(spec)({ answers, next, restart() {} });
-  document.body.replaceChildren(screen.el);
-  const $ = (q: string) => document.querySelector<HTMLElement>(q)!;
-  return {
-    next,
-    screen,
-    button: () => $('.bar button'),
-    see: () => ({ title: $('h1').textContent, news: $('.news').textContent, above: $('.would').textContent, below: $('.bar .side').textContent }),
-    you: () => !$('.mark.yours').hidden,
-  };
-};
-const answers = (would: boolean, guesses: Partial<Answers['guess']>): Answers => ({
-  would: { wallet: would, blood: would },
-  guess: { walletEmpty: null, walletCash: null, bloodFree: null, bloodPaid: null, donorsPaid: null, ...guesses },
-});
-const start = (bloodFree: number, bloodPaid: number, would = true) => show(blood.reveal, answers(would, { bloodFree, bloodPaid }));
+const [wallet, guessers, donors, blood, shorted] = [4, 5, 8, 11, 12].map((i) => screens[i]);
+const tags = (name: string) => [...document.querySelectorAll(`.tag.${name}`)].map((t) => t.textContent);
 
 beforeEach(() => void vi.useFakeTimers());
-afterEach(() => void vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  setStill(true);
+});
 
 describe.each([
   ['with motion', false],
   ['with reduced motion', true],
-])('the reveal %s', (_, still) => {
+])('the reveals %s', (_, still) => {
   beforeEach(() => setStill(still));
 
-  it('shows your guess, then the study: free first, then $15', () => {
-    const { see, button, next } = start(38, 90);
-    expect(see()).toEqual({ title: 'For free. You said yes. You guessed 38 of 100 others would.', news: '', above: '38 would', below: '62 wouldn’t' });
-    vi.advanceTimersByTime(5000);
-    expect(see()).toEqual({
-      title: 'For free. You said yes. You guessed 38 of 100 others would.',
-      news: 'In a 1998 study of 56 students, 63% said yes.',
-      above: '63 would',
-      below: '37 wouldn’t',
-    });
-    button().click();
-    expect(see()).toMatchObject({ title: 'For $15. You guessed 90 of 100.', news: '', above: '90 would' });
-    vi.advanceTimersByTime(5000);
-    expect(see()).toMatchObject({ news: 'In the study, 73% said yes.', above: '73 would' });
-    expect(next).not.toHaveBeenCalled();
-    button().click();
-    expect(next).toHaveBeenCalledOnce();
+  it('keeps your line and moves the crowd to what happened', async () => {
+    const { $, lit } = stage(wallet, answers([70, 50, 30]));
+    expect($('h1').textContent).toBe('You drew 70, 50 and 30.');
+    expect($('.news').textContent).toBe(''); // no answer yet
+    await vi.advanceTimersByTimeAsync(9000);
+    expect(tags('mine')).toEqual(['70', '50', '30']);
+    expect(tags('real')).toEqual(['46', '61', '72']);
+    expect([0, 1, 2].map((g) => lit[g].at(-1))).toEqual([46, 61, 72]);
+    expect($('.news').textContent).toContain('It went up.');
+    expect($('.news .sr').textContent).toBe('46 of 100 with an empty wallet, 61 with $13, 72 with $94.');
   });
 
-  it(still ? 'moves in one jump' : 'moves people over a few at a time', () => {
-    const { see } = start(38, 90);
-    const seen = new Set<string | null>();
-    for (let t = 0; t < 4000; t += 20) {
-      vi.advanceTimersByTime(20);
-      seen.add(see().above);
+  it('drops the donors to 5, then climbs with the gift card to 13, who step out', async () => {
+    const { $, lit } = stage(donors, answers(undefined, 1000));
+    expect($('h1').textContent).toBe('You guessed 1,000 of 1,000.');
+    const seen = [$('.feet').textContent];
+    for (let t = 0; t < 12_000; t += 20) {
+      await vi.advanceTimersByTimeAsync(20);
+      if (seen.at(-1) !== $('.feet').textContent) seen.push($('.feet').textContent);
     }
-    if (still) expect([...seen]).toEqual(['38 would', '63 would']);
-    else expect(seen.size).toBeGreaterThan(20);
+    expect(tags('real')).toEqual(['13']);
+    expect(lit[0][0]).toBe(1000);
+    expect(lit[0].at(-1)).toBe(13);
+    expect(Math.min(...lit[0])).toBeGreaterThanOrEqual(5);
+    expect($('.feet').textContent).toBe('$15 gift card');
+    if (!still) expect(seen).toEqual(['$15 gift card', 'No reward', '$5 gift card', '$10 gift card', '$15 gift card']);
+    expect($('.news').textContent).toBe('13 did.Money did work: 5 became 13. The other 987 didn’t give at that drive.');
+    expect($('.field').classList.contains('out')).toBe(true);
   });
 
-  it('says it as plainly when you said no', () => {
-    expect(start(38, 90, false).see().title).toBe('For free. You said no. You guessed 38 of 100 others would.');
+  it(still ? 'moves in one jump' : 'moves a little at a time', async () => {
+    const { lit } = stage(blood, answers(undefined, undefined, [10, 95]));
+    await vi.advanceTimersByTimeAsync(9000);
+    const steps = new Set(lit[0]).size;
+    if (still) expect(steps).toBe(2);
+    else expect(steps).toBeGreaterThan(20);
+    expect([lit[0].at(-1), lit[1].at(-1)]).toEqual([63, 73]);
   });
 
-  it('works when the guess was exactly right', () => {
-    const { see } = start(63, 73);
-    vi.advanceTimersByTime(5000);
-    expect(see().above).toBe('63 would');
+  it('works when the guess was exactly right', async () => {
+    stage(blood, answers(undefined, undefined, [63, 73]));
+    await vi.advanceTimersByTimeAsync(9000);
+    expect(tags('real')).toEqual(['63', '73']);
   });
 
-  it('lets you go on early, and nothing moves after you leave', () => {
-    const { see, button, screen } = start(0, 100);
-    button().click();
-    vi.advanceTimersByTime(1100);
-    screen.destroy!();
-    const left = see().above;
-    vi.advanceTimersByTime(5000);
-    expect(see().above).toBe(left);
+  it('adds what people in the studies guessed', async () => {
+    const first = stage(guessers, answers());
+    expect(first.$('.news').textContent).toContain('only 18% said it would go up.');
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(tags('real')).toEqual(['46', '61', '72']);
+    expect(tags('theirs')).toEqual(['73', '65', '55']);
+    stage(shorted, answers());
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(tags('theirs')).toEqual(['33', '62']);
   });
+});
 
-  it('counts the Red Cross round out of 1,000', () => {
-    const { see } = show(donors.reveal, answers(true, { donorsPaid: 40 }));
-    expect(see()).toEqual({ title: 'With a $15 gift card. You guessed 40 of 1,000.', news: '', above: '40 gave', below: '960 didn’t' });
-    vi.advanceTimersByTime(5000);
-    expect(see()).toMatchObject({
-      news: 'About 13 did, more than double. 987 still didn’t give at that drive.',
-      above: '13 gave',
-      below: '987 didn’t',
-    });
-  });
+describe('your own answers and lines', () => {
+  it.each([[true, 'You said yes. You guessed 53 of 100 others would.'], [false, 'You said no. You guessed 53 of 100 others would.']])(
+    'uses your answer about blood: %s',
+    (would, text) => expect(stage(blood, answers(undefined, undefined, undefined, would)).$('h1').textContent).toBe(text),
+  );
 
-  it('plays the wallet round: empty, then $13, then three countries with $94', () => {
-    const { see, you, button, next } = show(wallet.reveal, answers(false, { walletEmpty: 70, walletCash: 30 }));
-    expect(see()).toEqual({ title: 'An empty wallet. You said no. You guessed 70 of 100 others would.', news: '', above: '70 did', below: '30 didn’t' });
-    vi.advanceTimersByTime(5000);
-    expect(see()).toMatchObject({ news: '40 did, in a 2019 study of 17,303 wallets in 40 countries.', above: '40 did', below: '60 didn’t' });
-    button().click();
-    expect(see()).toMatchObject({ title: 'With about $13. You guessed 30 of 100.', above: '30 did' });
-    vi.advanceTimersByTime(5000);
-    expect(see()).toMatchObject({ news: '51 did.', above: '51 did' });
-    button().click();
-    expect(see().title).toBe('In the US, UK and Poland. They also tried about $94.');
-    expect(you()).toBe(false); // you made no guess here
-    const seen = new Set<string | null>();
-    for (let t = 0; t < 9000; t += 20) {
-      vi.advanceTimersByTime(20);
-      seen.add(see().above);
-    }
-    expect([...seen]).toEqual(expect.arrayContaining(['46 did', '61 did', '72 did']));
-    expect(see()).toMatchObject({ news: 'There, 46 did when it was empty, 61 with $13 and 72 with $94.', above: '72 did', below: '28 didn’t' });
-    expect(next).not.toHaveBeenCalled();
-    button().click();
-    expect(next).toHaveBeenCalledOnce();
-  });
+  it.each([
+    [[70, 50, 30], 'You drew it going down. So did most people.'],
+    [[30, 50, 70], 'You drew it going up. Most people drew it going down.'],
+    [[50, 90, 50], 'You ended where you started. Most people drew it going down.'],
+  ])('compares the way you drew %j', (line, text) => expect(stage(guessers, answers(line)).$('h1').textContent).toBe(text));
+});
+
+it('lets you go on early, and nothing moves after you leave', async () => {
+  setStill(false);
+  const { $, next, screen, lit } = stage(donors, answers(undefined, 900));
+  await vi.advanceTimersByTimeAsync(1100);
+  $('.bar').querySelector('button')!.click();
+  expect(next).toHaveBeenCalledOnce();
+  screen.destroy!();
+  const left = lit[0].length;
+  await vi.advanceTimersByTimeAsync(9000);
+  expect(lit[0]).toHaveLength(left);
+});
+
+it('lights 38 of the 40 countries', async () => {
+  const { lit } = stage(screens[6], answers());
+  await vi.advanceTimersByTimeAsync(9000);
+  const full = Object.values(lit).filter((l) => l.at(-1)! > 100);
+  expect([Object.keys(lit).length, full.length]).toEqual([40, 38]);
 });
