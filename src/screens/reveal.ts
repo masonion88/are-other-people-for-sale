@@ -9,20 +9,20 @@ const PAUSE = 1000;
 /** How long the whole crossing takes, however far apart the two numbers are. */
 const CROSSING = 1500;
 
-/** Screen 5: the crowd moves from your guess to the study's number. Free first, then $15. */
+/** The crowd moves from your guess to the study's number. Free first, then $15. */
 export const reveal: ScreenMaker = ({ answers, next }) => {
   const price = show(figures.payment);
   const rounds = [
     {
-      asked: 'For free',
-      guess: answers.free.guess ?? 0,
+      asked: (n: number) => `You said ${answers.would.blood ? 'yes' : 'no'}. You guessed ${n} of 100 others would.`,
+      guess: answers.guess.bloodFree ?? 0,
       found: whole(figures.wouldFree),
       says: `In a ${sources.miller1998.year} study of ${show(figures.students)} students, ${show(figures.wouldFree)} said yes.`,
       then: `Now for ${price}`,
     },
     {
-      asked: `For ${price}`,
-      guess: answers.paid.guess ?? 0,
+      asked: (n: number) => `For ${price}, you guessed ${n} of 100.`,
+      guess: answers.guess.bloodPaid ?? 0,
       found: whole(figures.wouldPaid),
       says: `In the study, ${show(figures.wouldPaid)} said yes.`,
       then: 'Next',
@@ -63,7 +63,7 @@ export const reveal: ScreenMaker = ({ answers, next }) => {
   function begin(first: boolean) {
     const { asked, guess, found, says, then } = rounds[round];
     clearTimeout(timer);
-    title.textContent = `${asked}, you guessed ${guess}.`;
+    title.textContent = asked(guess);
     news.textContent = '';
     button.textContent = then;
     yours.style.setProperty('--at', String(guess));

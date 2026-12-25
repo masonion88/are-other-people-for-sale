@@ -1,14 +1,14 @@
 import { h } from '../dom';
 import { crowd } from '../crowd/crowd';
 import { figures, show } from '../data';
-import type { Deal, ScreenMaker } from '../flow';
+import type { Guess, ScreenMaker } from '../flow';
 
-/** Screens 3 and 4: how many of them would? The line between them is the slider. */
+/** How many of them would? The line between them is the slider. */
 export const guess =
-  (deal: Deal): ScreenMaker =>
+  (which: Guess): ScreenMaker =>
   ({ answers, next }) => {
     // Nobody starts above the line, so the page doesn't suggest a number. Coming back keeps your guess.
-    const before = answers[deal].guess;
+    const before = answers.guess[which];
     const people = crowd(before ?? 0);
     const would = h('b');
     const wouldnt = h('b');
@@ -25,7 +25,7 @@ export const guess =
     });
 
     function place(n: number) {
-      answers[deal].guess = n;
+      answers.guess[which] = n;
       done.disabled = false;
       write(n);
       people.set(n);
@@ -70,7 +70,7 @@ export const guess =
       el: h(
         'section',
         { class: 'screen' },
-        h('h1', { tabindex: -1 }, `How many of these 100 people would give blood for ${deal === 'free' ? 'free' : show(figures.payment)}?`),
+        h('h1', { tabindex: -1 }, `How many of these 100 people would give blood for ${which === 'bloodFree' ? 'free' : show(figures.payment)}?`),
         h('p', { id: 'hint', class: 'hint' }, 'Drag the line to guess.', h('span', { class: 'sr' }, ' You can also use the arrow keys.')),
         h(
           'div',

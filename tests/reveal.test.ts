@@ -2,9 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setStill } from '../src/motion';
 import { reveal } from '../src/screens/reveal';
 
-const start = (guessFree: number, guessPaid: number) => {
+const start = (guessFree: number, guessPaid: number, would = true) => {
   const next = vi.fn();
-  const screen = reveal({ answers: { free: { would: true, guess: guessFree }, paid: { would: true, guess: guessPaid } }, next, restart() {} });
+  const screen = reveal({ answers: { would: { blood: would }, guess: { bloodFree: guessFree, bloodPaid: guessPaid } }, next, restart() {} });
   document.body.replaceChildren(screen.el);
   const $ = (q: string) => document.querySelector<HTMLElement>(q)!;
   return {
@@ -26,16 +26,16 @@ describe.each([
 
   it('shows your guess, then the study: free first, then $15', () => {
     const { see, button, next } = start(38, 90);
-    expect(see()).toEqual({ title: 'For free, you guessed 38.', news: '', would: '38 would', wouldnt: '62 wouldn’t' });
+    expect(see()).toEqual({ title: 'You said yes. You guessed 38 of 100 others would.', news: '', would: '38 would', wouldnt: '62 wouldn’t' });
     vi.advanceTimersByTime(5000);
     expect(see()).toEqual({
-      title: 'For free, you guessed 38.',
+      title: 'You said yes. You guessed 38 of 100 others would.',
       news: 'In a 1998 study of 56 students, 63% said yes.',
       would: '63 would',
       wouldnt: '37 wouldn’t',
     });
     button().click();
-    expect(see()).toMatchObject({ title: 'For $15, you guessed 90.', news: '', would: '90 would' });
+    expect(see()).toMatchObject({ title: 'For $15, you guessed 90 of 100.', news: '', would: '90 would' });
     vi.advanceTimersByTime(5000);
     expect(see()).toMatchObject({ news: 'In the study, 73% said yes.', would: '73 would' });
     expect(next).not.toHaveBeenCalled();
@@ -52,6 +52,10 @@ describe.each([
     }
     if (still) expect([...seen]).toEqual(['38 would', '63 would']);
     else expect(seen.size).toBeGreaterThan(20);
+  });
+
+  it('says it as plainly when you said no', () => {
+    expect(start(38, 90, false).see().title).toBe('You said no. You guessed 38 of 100 others would.');
   });
 
   it('works when the guess was exactly right', () => {

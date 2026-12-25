@@ -41,7 +41,7 @@ Two things worth knowing before quoting these studies:
 
 ## Change things
 
-- **Essay link:** `src/config.ts`. It points at masonlai.com until the essay is up.
+- **Essay link:** `src/config.ts`. The "Read the essay" button stays hidden until there is a link.
 - **Gap sentences:** `src/gap.ts`. "About right" means within 5 points.
 - **The people:** `src/crowd/person.ts`. All drawn by code, from a few choices each.
 - **Colors and layout:** `src/styles.css`.

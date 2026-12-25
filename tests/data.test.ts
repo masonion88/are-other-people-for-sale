@@ -42,7 +42,7 @@ describe('the build block', () => {
 
 describe('numbers on the page', () => {
   it('all come from the data file, the guess, or a count of 100', () => {
-    const answers = { free: { would: true, guess: 41 }, paid: { would: true, guess: 88 } };
+    const answers = { would: { blood: true }, guess: { bloodFree: 41, bloodPaid: 88 } };
     const derived = ['10', '10.7', '62.5', '73.2', '19', '4', '12']; // worked out from the figures; checked below
     const allowed = new Set([
       ...Object.values(figures).flatMap((f) => [show(f).replace(/[%$]/g, ''), String(f.value)]),
@@ -62,7 +62,7 @@ describe('numbers on the page', () => {
   });
 
   it('works out the overshoots from the figures', () => {
-    const { el } = screens[6]({ answers: null as never, next() {}, restart() {} });
+    const { el } = screens.at(-1)!({ answers: null as never, next() {}, restart() {} });
     const f = figures;
     const over = (gf: Figure, gp: Figure, wf: Figure, wp: Figure) => Math.round(gp.value - gf.value - wp.value + wf.value);
     expect(el.textContent).toContain(

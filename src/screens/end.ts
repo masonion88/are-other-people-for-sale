@@ -24,7 +24,7 @@ const cite = (s: Source) =>
     s.data && '.',
   );
 
-/** Screen 7: what this doesn't prove, sources, essay. */
+/** What this doesn't prove, sources, essay. */
 export const end: ScreenMaker = ({ restart }) => {
   const field = sources.lacetera2011;
   const rawGap = (f.wouldPaid.value - f.wouldFree.value).toFixed(1);
@@ -88,7 +88,7 @@ export const end: ScreenMaker = ({ restart }) => {
       h(
         'div',
         { class: 'bar' },
-        h('a', { href: essayUrl, class: 'button' }, 'Read the essay'),
+        essayUrl && h('a', { href: essayUrl, class: 'button' }, 'Read the essay'),
         h('button', { type: 'button', click: restart }, 'Start again'),
       ),
     ),

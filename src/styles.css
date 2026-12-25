@@ -74,13 +74,13 @@ canvas { display: block; }
 .crowd { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .guess .crowd { pointer-events: auto; touch-action: pan-y; cursor: grab; }
 
-/* Screen 5: where your guess was, and where the crowd is now. */
+/* The reveal: where your guess was, and where the crowd is now. */
 .news { min-height: calc(2lh + 8px); text-wrap: balance; }
 .mark { position: absolute; top: 2px; left: calc(var(--gutter) + (100% - 2 * var(--gutter) - var(--thumb)) * var(--at, 0) / 100); width: var(--thumb); height: var(--thumb); border: 4px solid var(--ink); display: grid; place-items: center; font-size: 14px; font-weight: 700; line-height: 1; }
 .mark.yours { background: var(--paper); }
 .mark.here { background: var(--orange); }
 
-/* Screen 6: your guess and the study's number, standing on two lines. */
+/* The ending: your guess and the study's number, standing on two lines. */
 .gap::before { content: ''; position: fixed; inset: 0; z-index: -2; background: var(--yellow); }
 .gap .bar::before { content: none; }
 .gap h1 { font-size: clamp(24px, 6.8vw, 34px); line-height: 1.14; }

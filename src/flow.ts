@@ -6,10 +6,16 @@ import { reveal } from './screens/reveal';
 import { gap } from './screens/gap';
 import { end } from './screens/end';
 
-export type Deal = 'free' | 'paid';
+/** The yes or no questions, about you. */
+export type Question = 'blood';
+/** The guesses, about other people. */
+export type Guess = 'bloodFree' | 'bloodPaid';
 
 /** Everything the page knows about you. It lives here until you leave or refresh. */
-export type Answers = Record<Deal, { would: boolean | null; guess: number | null }>;
+export interface Answers {
+  would: Record<Question, boolean | null>;
+  guess: Record<Guess, number | null>;
+}
 
 export interface Ctx {
   answers: Answers;
@@ -25,16 +31,15 @@ export interface Screen {
 export type ScreenMaker = (ctx: Ctx) => Screen;
 
 export const screens: ScreenMaker[] = [
-  ask('free'),
-  ask('paid'),
-  guess('free'),
-  guess('paid'),
+  ask,
+  guess('bloodFree'),
+  guess('bloodPaid'),
   reveal,
   gap,
   end,
 ];
 
-const blank = (): Answers => ({ free: { would: null, guess: null }, paid: { would: null, guess: null } });
+const blank = (): Answers => ({ would: { blood: null }, guess: { bloodFree: null, bloodPaid: null } });
 
 export function startFlow(root: HTMLElement) {
   let at = 0;

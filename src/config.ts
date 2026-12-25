@@ -1,2 +1,2 @@
-/** Placeholder. Swap in the essay's own address when it is up. */
-export const essayUrl = 'https://masonlai.com';
+/** The essay's own address, in quotes, once it is up. While this is null the page shows no essay button. */
+export const essayUrl: string | null = null;

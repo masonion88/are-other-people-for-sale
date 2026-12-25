@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { essayUrl } from '../src/config';
 import { screens, startFlow } from '../src/flow';
 
 const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
@@ -22,12 +23,10 @@ beforeEach(() => {
 });
 
 describe('the flow', () => {
-  it('has seven screens', () => expect(screens).toHaveLength(7));
+  it('has six screens', () => expect(screens).toHaveLength(6));
 
   it('asks you first, then asks about the crowd', async () => {
     expect(heading()).toBe('Would you give blood for free?');
-    await press('Yes');
-    expect(heading()).toBe('Would you give blood for $15?');
     await press('No');
     expect(heading()).toContain('for free?');
     drag(38);
@@ -36,7 +35,6 @@ describe('the flow', () => {
   });
 
   it('waits for a guess before moving on, and accepts zero as one', async () => {
-    await press('Yes');
     await press('Yes');
     const next = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Next')!;
     expect(next.disabled).toBe(true);
@@ -59,13 +57,11 @@ describe('the flow', () => {
 
   it('says the guess in words for a screen reader', async () => {
     await press('Yes');
-    await press('Yes');
     drag(38);
     expect($('input').getAttribute('aria-valuetext')).toBe('38 of 100 would');
   });
 
   it('keeps your guess when you come back to it, and forgets it when you start again', async () => {
-    await press('Yes');
     await press('Yes');
     drag(38);
     await press('Next');
@@ -80,12 +76,10 @@ describe('the flow', () => {
     expect(heading()).toBe('What this doesn’t prove');
     await press('Start again');
     await press('Yes');
-    await press('Yes');
     expect($<HTMLInputElement>('input').value).toBe('0');
   });
 
   it('lets a finger scroll past the crowd without making a guess', async () => {
-    await press('Yes');
     await press('Yes');
     const slider = $<HTMLInputElement>('input');
     slider.getBoundingClientRect = () => ({ left: 0, width: 144 }) as DOMRect;
@@ -105,6 +99,12 @@ describe('the flow', () => {
     finger('pointerdown', 92, 60);
     finger('pointerup', 92, 60);
     expect(slider.value).toBe('70');
+  });
+
+  it('has no essay button until there is an essay to link to', async () => {
+    const { el } = screens.at(-1)!({ answers: null as never, next() {}, restart() {} });
+    expect(essayUrl).toBeNull();
+    expect(el.textContent).not.toContain('essay');
   });
 
   it('saves nothing', () => {

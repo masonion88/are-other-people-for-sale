@@ -98,7 +98,7 @@ export function makePerson(seed: number): Person {
   };
 }
 
-/** You, on the first two screens: not printed yet. */
+/** You, on the yes or no screens: not printed yet. */
 export const you: Person = {
   ...makePerson(1),
   skin: PAPER, top: PAPER, hair: PAPER, legs: PAPER,
