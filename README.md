@@ -8,6 +8,8 @@ A two-minute page about how much we think money sways other people. You guess wh
 
 It is a static site: no backend, accounts, cookies, analytics or saved answers. Refreshing clears everything.
 
+At the end you can share a picture of your guesses, without the answers. It is drawn on your own device and goes nowhere unless you send it.
+
 ## Why I made this
 
 <!-- Mason: yours to write. -->
@@ -24,7 +26,7 @@ npm run dev
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Runs the page locally. Works even with unverified numbers. |
-| `npm test` | Tests the flow, the gap sentences, the reveal and the data. |
+| `npm test` | Tests the flow, the sentences, the reveals, the shared picture and the data. |
 | `npm run build` | Checks types and builds to `dist`. Fails while any number is unverified. |
 | `npm run recount` | Downloads the replication's raw answers and compares them with `src/data.ts`. Saves nothing. |
 
@@ -53,6 +55,7 @@ Things worth knowing before quoting these studies:
 - **What each round asks and says:** `src/rounds.ts`.
 - **The sentences at the end:** `src/gap.ts`. "About right" means within 5 people out of 100, or 3 out of 1,000.
 - **The people:** `src/crowd/person.ts`. All 1,000 are drawn by code, from a few choices each.
+- **The shared picture:** `src/share.ts`. Its web address is in `src/config.ts`.
 - **Colors and layout:** `src/styles.css`.
 
 ## Deploy

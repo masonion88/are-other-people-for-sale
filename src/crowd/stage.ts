@@ -80,6 +80,16 @@ function sheetEach(people: Person[]): Prints {
   };
 }
 
+/** Draws single people at rest, for a still picture. x, y is the top left of their grid. */
+export function printer() {
+  const sheets = new Map<Person, HTMLCanvasElement>();
+  return (ctx: CanvasRenderingContext2D, who: Person, x: number, y: number, k: number) => {
+    if (!sheets.has(who)) sheets.set(who, sheet(who));
+    ctx.imageSmoothingEnabled = false;
+    for (const [col, off] of [[0, 0], [1, 1], [2, 0]]) ctx.drawImage(sheets.get(who)!, col * W, 0, W, H, x + off, y + off, W * k, H * k);
+  };
+}
+
 interface Actor extends Spot {
   who: Person;
   i: number;

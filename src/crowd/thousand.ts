@@ -14,78 +14,86 @@ const WIDE = 12.5;
 const TALL = 17;
 const LINE_GAP = 27;
 const LABEL = 26;
-/** Largest print, in device pixels per drawn pixel. Any bigger and the sheet outgrows what iPhones allow. */
+/** Largest print, in device pixels per drawn pixel. Bigger costs a phone too much memory for no more detail. */
 const MOST = 3;
-
-const STANDING: Pose[] = ['rest', 'blink', 'a', 'b'];
-const WALKING: Pose[] = ['walk1', 'walk2'];
-const poses = (i: number) => (i < WALKERS ? [...STANDING, ...WALKING] : STANDING);
 
 /** A color as a canvas stores it. */
 const packed = (hex: string) => {
   const n = parseInt(hex.slice(1), 16);
   return ((255 << 24) | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0;
 };
+const COLORS = [0, packed(LINE), ...INKS.map(packed), packed(PAPER)];
 
-interface Sheet {
-  canvas: HTMLCanvasElement;
-  k: number;
-  cellW: number;
-  cellH: number;
-  at: Map<string, [number, number]>;
-}
+/** People are printed 250 to a sheet, one sheet for each pose. */
+const PER_SHEET = 250;
+const ACROSS = 25;
+const SLIP = 1; // ink printed a hair off its line
 
-/** Everyone, in every pose, on one sheet at the size they are shown. One stamp per person, not three. */
-function print(k: number): Sheet {
-  const slip = 1; // ink printed a hair off its line
-  const cellW = W * k + slip;
+/** Everyone from `first` on in one pose, at the size they are shown. One stamp per person, not three. */
+function print(first: number, count: number, pose: Pose, k: number): HTMLCanvasElement {
+  const cellW = W * k + SLIP;
   const cellH = H * k;
-  const across = 60;
-  const cells = thousand.flatMap((who, i) => poses(i).map((pose) => ({ who, i, pose })));
-  const canvas = h('canvas', { width: across * cellW, height: Math.ceil(cells.length / across) * cellH });
+  const canvas = h('canvas', { width: ACROSS * cellW, height: Math.ceil(count / ACROSS) * cellH });
   const ctx = canvas.getContext('2d')!;
   const image = ctx.createImageData(canvas.width, canvas.height);
   const out = new Uint32Array(image.data.buffer);
-  const paper = packed(PAPER);
-  const line = packed(LINE);
-  const inks = INKS.map(packed);
-  const at = new Map<string, [number, number]>();
-
-  cells.forEach(({ who, i, pose }, n) => {
-    const left = (n % across) * cellW;
-    const top = Math.floor(n / across) * cellH;
-    at.set(`${i} ${pose}`, [left, top]);
-    const g = pixels(who, pose);
-    const v = (x: number, y: number) => (x < 0 || y < 0 || x >= W || y >= H ? 0 : g[y * W + x]);
-    const fill = (x: number, y: number, color: number, off = 0) => {
-      const from = left + x * k + off;
+  const wide = canvas.width;
+  for (let n = 0; n < count; n++) {
+    const corner = Math.floor(n / ACROSS) * cellH * wide + (n % ACROSS) * cellW;
+    const g = pixels(thousand[first + n], pose);
+    const fill = (x: number, y: number, color: number, off: number) => {
       for (let row = 0; row < k; row++) {
-        const start = (top + y * k + row) * canvas.width + from;
-        out.fill(color, start, start + k);
+        const from = corner + (y * k + row) * wide + x * k + off;
+        for (let col = 0; col < k; col++) out[from + col] = color;
       }
     };
-    const each = (run: (x: number, y: number, ink: number) => void) => {
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) run(x, y, g[y * W + x]);
-    };
-    each((x, y, ink) => ink && fill(x, y, paper));
-    each((x, y, ink) => ink > 1 && ink < 5 && fill(x, y, inks[ink - 2], slip));
-    each((x, y, ink) => (ink === 1 || (!ink && (v(x - 1, y) || v(x + 1, y) || v(x, y - 1) || v(x, y + 1)))) && fill(x, y, line));
-  });
+    // Paper first, then ink, then the line. Nobody touches the edge of their grid.
+    for (let i = 0; i < g.length; i++) if (g[i]) fill(i % W, (i / W) | 0, COLORS[5], 0);
+    for (let i = 0; i < g.length; i++) if (g[i] > 1 && g[i] < 5) fill(i % W, (i / W) | 0, COLORS[g[i]], SLIP);
+    for (let i = 0; i < g.length; i++)
+      if (g[i] === 1 || (!g[i] && (g[i - 1] || g[i + 1] || g[i - W] || g[i + W]))) fill(i % W, (i / W) | 0, COLORS[1], 0);
+  }
   ctx.putImageData(image, 0, 0);
-  return { canvas, k, cellW, cellH, at };
+  return canvas;
 }
 
-/** Kept between the guess and the reveal, so it is printed once. */
-let sheet: Sheet | null = null;
+/** Kept between the guess and the reveal, so everyone is printed once. */
+let size = 0;
+let sheets = new Map<string, HTMLCanvasElement>();
+let later = 0;
 
 const oneSheet: Prints = {
   size(k) {
-    if (sheet?.k !== k) sheet = print(k);
+    if (size === k) return;
+    clearTimeout(later);
+    size = k;
+    sheets = new Map();
+    // Everyone standing first, so the round opens quickly. Then the walkers, then everyone's small habits.
+    const jobs: [number, number, Pose][] = [];
+    const add = (pose: Pose, many: number) => {
+      for (let first = 0; first < many; first += PER_SHEET) jobs.push([first, Math.min(PER_SHEET, many - first), pose]);
+    };
+    add('rest', ALL);
+    const now = jobs.length;
+    add('walk1', WALKERS);
+    add('walk2', WALKERS);
+    for (const pose of ['blink', 'a', 'b'] as const) add(pose, ALL);
+    const run = ([first, count, pose]: (typeof jobs)[number]) => sheets.set(`${pose} ${first}`, print(first, count, pose, k));
+    jobs.splice(0, now).forEach(run);
+    const more = () => {
+      const job = jobs.shift();
+      if (!job) return;
+      run(job);
+      later = window.setTimeout(more, 40);
+    };
+    later = window.setTimeout(more, 40);
   },
   stamp(ctx, i, pose, x, y) {
-    if (!sheet) return;
-    const [sx, sy] = sheet.at.get(`${i} ${pose}`) ?? sheet.at.get(`${i} rest`)!;
-    ctx.drawImage(sheet.canvas, sx, sy, sheet.cellW, sheet.cellH, x, y, sheet.cellW, sheet.cellH);
+    const n = i % PER_SHEET;
+    const sheet = sheets.get(`${pose} ${i - n}`) ?? sheets.get(`rest ${i - n}`)!;
+    const w = W * size + SLIP;
+    const tall = H * size;
+    ctx.drawImage(sheet, (n % ACROSS) * w, Math.floor(n / ACROSS) * tall, w, tall, x, y, w, tall);
   },
 };
 

@@ -3,6 +3,7 @@ import { people, sideBySide } from '../crowd/crowd';
 import type { Person } from '../crowd/person';
 import { figures as f, whole } from '../data';
 import type { ScreenMaker } from '../flow';
+import { canShare, drawGuesses, fileName, shareOrSave } from '../share';
 import { bloodGap, bloodSentence, donorSentence, gavePaid, walletGap, walletSentence } from '../gap';
 
 /** The people who crossed the line between two numbers. */
@@ -37,6 +38,16 @@ export const gap: ScreenMaker = ({ answers: { guess }, next }) => {
     },
   ].map((round) => ({ ...round, stage: sideBySide(round.mine, round.study) }));
 
+  // Drawn ahead, because some browsers only open the share menu right after a press.
+  const picture = drawGuesses(guess).catch(() => null);
+  const note = h('p', { class: 'note', id: 'note', role: 'status' }, 'The image shows your guesses, not the answers.');
+  const share = h('button', { type: 'button', 'aria-describedby': 'note', click: sendPicture }, canShare() ? 'Share my guesses' : 'Save my guesses');
+  async function sendPicture() {
+    const blob = await picture;
+    if (!blob) return void (note.textContent = 'This browser can’t make the image.');
+    if ((await shareOrSave(blob)) === 'saved') note.textContent = `Saved as ${fileName}.`;
+  }
+
   return {
     el: h(
       'section',
@@ -53,7 +64,8 @@ export const gap: ScreenMaker = ({ answers: { guess }, next }) => {
           h('div', { class: 'labels', 'aria-hidden': 'true' }, h('span', {}, 'Your guess: ', labels[0]), h('span', {}, 'The study: ', labels[1])),
         ),
       ),
-      h('div', { class: 'bar' }, h('button', { type: 'button', click: next }, 'Next')),
+      note,
+      h('div', { class: 'bar' }, share, h('button', { type: 'button', click: next }, 'Next')),
     ),
     destroy: () => rounds.forEach(({ stage }) => stage.destroy()),
   };
