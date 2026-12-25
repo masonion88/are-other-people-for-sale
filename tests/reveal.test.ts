@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Answers } from '../src/flow';
 import { setStill } from '../src/motion';
-import { blood, wallet, type Reveal } from '../src/rounds';
+import { blood, donors, wallet, type Reveal } from '../src/rounds';
 import { reveal } from '../src/screens/reveal';
 
 const show = (spec: Reveal, answers: Answers) => {
@@ -19,7 +19,7 @@ const show = (spec: Reveal, answers: Answers) => {
 };
 const answers = (would: boolean, guesses: Partial<Answers['guess']>): Answers => ({
   would: { wallet: would, blood: would },
-  guess: { walletEmpty: null, walletCash: null, bloodFree: null, bloodPaid: null, ...guesses },
+  guess: { walletEmpty: null, walletCash: null, bloodFree: null, bloodPaid: null, donorsPaid: null, ...guesses },
 });
 const start = (bloodFree: number, bloodPaid: number, would = true) => show(blood.reveal, answers(would, { bloodFree, bloodPaid }));
 
@@ -80,6 +80,17 @@ describe.each([
     const left = see().above;
     vi.advanceTimersByTime(5000);
     expect(see().above).toBe(left);
+  });
+
+  it('counts the Red Cross round out of 1,000', () => {
+    const { see } = show(donors.reveal, answers(true, { donorsPaid: 40 }));
+    expect(see()).toEqual({ title: 'With a $15 gift card. You guessed 40 of 1,000.', news: '', above: '40 gave', below: '960 didn’t' });
+    vi.advanceTimersByTime(5000);
+    expect(see()).toMatchObject({
+      news: 'About 13 did. The gift card more than doubled it, and 987 still didn’t give blood at that drive.',
+      above: '13 gave',
+      below: '987 didn’t',
+    });
   });
 
   it('plays the wallet round: empty, then $13, then three countries with $94', () => {

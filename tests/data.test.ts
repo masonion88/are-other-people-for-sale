@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { figures, show, sources, unverified, type Figure } from '../src/data';
+import { figures, per1000, show, sources, unverified, type Figure } from '../src/data';
 import { screens } from '../src/flow';
 import { requireVerified } from '../scripts/require-verified';
 
@@ -43,8 +43,9 @@ describe('the build block', () => {
 /** Above the line plus below it is always everyone. */
 function checkCount(el: HTMLElement) {
   const count = (q: string) => Number(el.querySelector(q)!.textContent!.replace(/,/g, ''));
-  if (el.querySelector('.side')) expect(count('.side.would b') + count('.bar .side b')).toBe(100);
+  if (el.querySelector('.side')) expect(count('.side.would b') + count('.bar .side b')).toBe(total(el));
 }
+const total = (el: HTMLElement) => (/of 1,000/.test(el.textContent!) ? 1000 : 100);
 
 /** Press through every step of a reveal and collect what it says. Other screens have one step. */
 function readThrough(el: HTMLElement) {
@@ -62,8 +63,8 @@ function readThrough(el: HTMLElement) {
 describe('numbers on the page', () => {
   it('all come from the data file, the guess, or a count of 100', () => {
     vi.useFakeTimers();
-    const answers = { would: { wallet: true, blood: true }, guess: { walletEmpty: 41, walletCash: 41, bloodFree: 41, bloodPaid: 88 } };
-    const derived = ['10', '10.7', '62.5', '73.2', '19', '4', '12']; // worked out from the figures; checked below
+    const answers = { would: { wallet: true, blood: true }, guess: { walletEmpty: 41, walletCash: 41, bloodFree: 41, bloodPaid: 88, donorsPaid: 88 } };
+    const derived = ['10', '10.7', '62.5', '73.2', '19', '4', '12', '5', '13', '987', '1,000']; // worked out from the figures; checked below
     const allowed = new Set([
       ...Object.values(figures).flatMap((f) => [show(f).replace(/[%$]/g, ''), String(f.value)]),
       ...derived,
@@ -86,6 +87,12 @@ describe('numbers on the page', () => {
     }
     expect(all).toContain('72 with $94'); // the last step was read too
     vi.useRealTimers();
+  });
+
+  it('turns the Red Cross rates into people out of 1,000', () => {
+    expect(per1000(figures.gaveFree)).toBe(5);
+    expect(per1000(figures.gavePaid)).toBe(13);
+    expect(figures.gavePaid.value / figures.gaveFree.value).toBeGreaterThan(2); // "more than doubled"
   });
 
   it('works out the overshoots from the figures', () => {

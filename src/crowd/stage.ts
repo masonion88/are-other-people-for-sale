@@ -2,9 +2,9 @@ import { h } from '../dom';
 import { isStill, onMotionChange } from '../motion';
 import { H, POSES, W, pixels, poseAt, type Person, type Pose } from './person';
 
-const LINE = '#32241e';
-const PAPER = '#ffffff';
-const INKS = ['#ff6c2f', '#4a6fd0', '#ffd23f'];
+export const LINE = '#32241e';
+export const PAPER = '#ffffff';
+export const INKS = ['#ff6c2f', '#4a6fd0', '#ffd23f'];
 
 export interface Spot {
   x: number;
@@ -16,6 +16,14 @@ export interface Plan {
   scale: number;
   /** Where person `i` belongs: x is their middle, y is under their feet. */
   spot(i: number): Spot;
+}
+
+/** How people get onto the canvas. */
+export interface Prints {
+  /** The size changed: a drawn pixel is now `k` device pixels. */
+  size(k: number): void;
+  /** Draw person `i` with the top left of their grid at x, y. */
+  stamp(ctx: CanvasRenderingContext2D, i: number, pose: Pose, x: number, y: number): void;
 }
 
 export interface Stage {
@@ -57,20 +65,34 @@ function sheet(p: Person): HTMLCanvasElement {
   return c;
 }
 
+/** A small sheet each, scaled up as it is drawn. Good for crowds of a hundred or so. */
+function sheetEach(people: Person[]): Prints {
+  const sheets = people.map(sheet);
+  let size = 1;
+  return {
+    size: (k) => void (size = k),
+    stamp(ctx, i, pose, x, y) {
+      const row = POSES.indexOf(pose) * H;
+      const slip = Math.max(1, Math.round((devicePixelRatio || 1) * 0.75)); // ink printed a hair off its line
+      for (const [col, off] of [[0, 0], [1, slip], [2, 0]])
+        ctx.drawImage(sheets[i], col * W, row, W, H, x + off, y + off, W * size, H * size);
+    },
+  };
+}
+
 interface Actor extends Spot {
   who: Person;
-  sheet: HTMLCanvasElement;
+  i: number;
   goal: Spot;
   walking: boolean;
 }
 
 /** A canvas full of people who each have a spot to stand on. */
-export function pixelStage(people: Person[], plan: (w: number, h: number) => Plan): Stage {
+export function pixelStage(people: Person[], plan: (w: number, h: number) => Plan, shared?: Prints): Stage {
   const el = h('canvas', { 'aria-hidden': 'true' });
   const ctx = el.getContext('2d');
-  const actors: Actor[] = ctx
-    ? people.map((who) => ({ who, sheet: sheet(who), x: 0, y: 0, goal: { x: 0, y: 0 }, walking: false }))
-    : [];
+  const prints = ctx && (shared ?? sheetEach(people));
+  const actors: Actor[] = ctx ? people.map((who, i) => ({ who, i, x: 0, y: 0, goal: { x: 0, y: 0 }, walking: false })) : [];
   let now: Plan | null = null;
   let raf = 0;
   let last = 0;
@@ -82,20 +104,15 @@ export function pixelStage(people: Person[], plan: (w: number, h: number) => Pla
   };
 
   function draw(t: number) {
-    if (!ctx || !now) return;
+    if (!ctx || !prints || !now) return;
     const dpr = devicePixelRatio || 1;
     const k = Math.round(now.scale * dpr);
-    const slip = Math.max(1, Math.round(dpr * 0.75)); // ink printed a hair off its line
     const still = isStill();
     ctx.clearRect(0, 0, el.width, el.height);
     ctx.imageSmoothingEnabled = false;
     for (const a of [...actors].sort((p, q) => p.y - q.y)) {
       const pose: Pose = still ? 'rest' : a.walking ? (Math.floor((t + a.who.phase) / 95) % 2 ? 'walk1' : 'walk2') : poseAt(a.who, t);
-      const row = POSES.indexOf(pose) * H;
-      const x = Math.round(a.x * dpr - (W * k) / 2);
-      const y = Math.round(a.y * dpr) - (H - 1) * k;
-      for (const [col, off] of [[0, 0], [1, slip], [2, 0]])
-        ctx.drawImage(a.sheet, col * W, row, W, H, x + off, y + off, W * k, H * k);
+      prints.stamp(ctx, a.i, pose, Math.round(a.x * dpr - (W * k) / 2), Math.round(a.y * dpr) - (H - 1) * k);
     }
   }
 
@@ -162,6 +179,7 @@ export function pixelStage(people: Person[], plan: (w: number, h: number) => Pla
     el.width = Math.round(w * dpr);
     el.height = Math.round(hgt * dpr);
     now = plan(w, hgt);
+    prints!.size(Math.round(now.scale * dpr));
     move(true);
   }
 

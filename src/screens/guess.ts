@@ -1,15 +1,16 @@
 import { h, heading } from '../dom';
-import { crowd } from '../crowd/crowd';
+import { crowdOf } from '../crowd/of';
 import type { ScreenMaker } from '../flow';
 import type { GuessAsk } from '../rounds';
 
 /** How many of them? The line between them is the slider. */
 export const guess =
-  ({ id, setup, text, yes, no }: GuessAsk): ScreenMaker =>
+  ({ id, setup, text, yes, no, total, start }: GuessAsk): ScreenMaker =>
   ({ answers, next }) => {
-    // Nobody starts above the line, so the page doesn't suggest a number. Coming back keeps your guess.
+    // Coming back keeps your guess.
     const before = answers.guess[id];
-    const people = crowd(before ?? 0);
+    const from = before ?? start;
+    const people = crowdOf(total, from);
     const above = h('b');
     const below = h('b');
     const done = h('button', { type: 'button', click: next, disabled: before === null }, 'Next');
@@ -19,7 +20,7 @@ export const guess =
       min: 0,
       max: 100,
       step: 1,
-      value: before ?? 0,
+      value: from,
       'aria-describedby': 'hint',
       input: () => place(slider.valueAsNumber),
     });
@@ -33,10 +34,10 @@ export const guess =
 
     function write(n: number) {
       above.textContent = String(n);
-      below.textContent = String(100 - n);
-      slider.setAttribute('aria-valuetext', `${n} of 100 ${yes}`);
+      below.textContent = String(total - n);
+      slider.setAttribute('aria-valuetext', `${n} of ${total.toLocaleString('en-US')} ${yes}`);
     }
-    write(before ?? 0);
+    write(from);
 
     // You can also drag anywhere in the crowd; the handle follows your finger.
     const follow = (e: PointerEvent) => {

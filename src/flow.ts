@@ -1,6 +1,6 @@
 import { h } from './dom';
 import { isStill, onMotionChange, setStill, systemStill } from './motion';
-import { blood, wallet } from './rounds';
+import { blood, donors, wallet } from './rounds';
 import { ask } from './screens/ask';
 import { guess } from './screens/guess';
 import { reveal } from './screens/reveal';
@@ -10,7 +10,7 @@ import { end } from './screens/end';
 /** The yes or no questions, about you. */
 export type Question = 'wallet' | 'blood';
 /** The guesses, about other people. */
-export type Guess = 'walletEmpty' | 'walletCash' | 'bloodFree' | 'bloodPaid';
+export type Guess = 'walletEmpty' | 'walletCash' | 'bloodFree' | 'bloodPaid' | 'donorsPaid';
 
 /** Everything the page knows about you. It lives here until you leave or refresh. */
 export interface Answers {
@@ -42,13 +42,16 @@ export const screens: ScreenMaker[] = [
   guess(blood.paid),
   reveal(blood.reveal),
 
+  guess(donors.paid),
+  reveal(donors.reveal),
+
   gap,
   end,
 ];
 
 const blank = (): Answers => ({
   would: { wallet: null, blood: null },
-  guess: { walletEmpty: null, walletCash: null, bloodFree: null, bloodPaid: null },
+  guess: { walletEmpty: null, walletCash: null, bloodFree: null, bloodPaid: null, donorsPaid: null },
 });
 
 export function startFlow(root: HTMLElement) {

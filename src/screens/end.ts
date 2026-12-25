@@ -26,7 +26,7 @@ const cite = (s: Source) =>
 
 /** What this doesn't prove, sources, essay. */
 export const end: ScreenMaker = ({ restart }) => {
-  const field = sources.lacetera2011;
+  const field = sources.lacetera2014;
   const rawGap = (f.wouldPaid.value - f.wouldFree.value).toFixed(1);
   return {
     el: h(
@@ -37,7 +37,7 @@ export const end: ScreenMaker = ({ restart }) => {
       h(
         'p',
         {},
-        `In a real field test of nearly ${show(f.fieldTest)} people, rewards did raise blood donations (`,
+        `In a real field test with ${show(f.donors)} donors, rewards did raise blood donations (`,
         link(field.url, field.authors),
         '). Money can matter. This page is about how much we assume it does.',
       ),
@@ -78,7 +78,7 @@ export const end: ScreenMaker = ({ restart }) => {
           `and ${overshoot(f.ukGuessedFree, f.ukGuessedPaid, f.ukWouldFree, f.ukWouldPaid)} in the UK.`,
       ),
       h('h2', {}, 'Sources'),
-      h('ul', { class: 'cites' }, cite(sources.miller1998), cite(sources.brick2021), cite(sources.lacetera2011)),
+      h('ul', { class: 'cites' }, cite(sources.cohn2019), cite(sources.miller1998), cite(sources.brick2021), cite(sources.lacetera2014)),
       h(
         'p',
         { class: 'fine' },

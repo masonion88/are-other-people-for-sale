@@ -11,7 +11,7 @@ const TALL = 17;
 const LINE_GAP = 27;
 
 export interface Crowd extends Stage {
-  /** Exactly `would` of the 100 stand above the line. */
+  /** Exactly `would` people stand above the line. */
   set(would: number, jump?: boolean): void;
 }
 

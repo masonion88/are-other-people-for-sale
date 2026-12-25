@@ -6,7 +6,7 @@
  * where you found it. If a source won't open, leave it false. Never guess.
  */
 
-export type SourceId = 'cohn2019' | 'miller1998' | 'brick2021' | 'lacetera2011';
+export type SourceId = 'cohn2019' | 'miller1998' | 'brick2021' | 'lacetera2014';
 
 export interface Source {
   authors: string;
@@ -54,12 +54,12 @@ export const sources: Record<SourceId, Source> = {
     url: 'https://doi.org/10.1525/collabra.23443',
     data: 'https://osf.io/57mdc/',
   },
-  lacetera2011: {
+  lacetera2014: {
     authors: 'Lacetera, Macis & Slonim',
-    year: 2011,
-    title: 'Rewarding altruism? A natural field experiment',
-    published: 'NBER Working Paper 17636',
-    url: 'https://www.nber.org/papers/w17636',
+    year: 2014,
+    title: 'Rewarding volunteers: A field experiment',
+    published: 'Management Science, 60(5), 1107–1129',
+    url: 'https://doi.org/10.1287/mnsc.2013.1826',
   },
 };
 
@@ -71,6 +71,9 @@ const paper2019 = 'Claude, 2026-12-25, against an archived copy of the full text
 const paper1998 = 'Claude, 2026-12-24, against the full text of the paper';
 // `npm run recount` downloads the raw answers and does this again.
 const recount = 'Claude, 2026-12-24, against Table 4 and a recount of the raw answers on OSF';
+
+// Full text read from the co-author's own page: https://mariomacis.net/files/papers/ManSci2014.pdf
+const paper2014 = 'Claude, 2026-12-25, against the full text of the paper';
 
 const figure = (f: Figure) => f;
 
@@ -303,14 +306,50 @@ export const figures = {
     checked: recount,
   }),
 
-  fieldTest: figure({
-    value: 100_000,
+  donors: figure({
+    value: 98_278,
     unit: 'count',
-    what: 'People in the field test (the source says "nearly 100,000")',
-    source: 'lacetera2011',
-    where: 'Abstract',
+    what: 'Red Cross donors contacted, in Northern Ohio. All had given blood in the past two years',
+    source: 'lacetera2014',
+    where: '§3.1, p. 1109. Who gets a flyer: §2, p. 1109',
     verified: true,
-    checked: 'Claude, 2026-12-24, against the abstract on nber.org. The full PDF would not open.',
+    checked: paper2014,
+  }),
+  giftCard: figure({
+    value: 15,
+    unit: 'dollars',
+    what: 'Largest gift card offered to people who came to the drive',
+    source: 'lacetera2014',
+    where: '§3.1.1, p. 1110',
+    verified: true,
+    checked: paper2014,
+  }),
+  gaveFree: figure({
+    value: 0.53,
+    unit: 'percent',
+    what: 'Donors mailed about a drive who gave blood at that drive, with no reward offered',
+    source: 'lacetera2014',
+    where: 'Introduction, p. 1108, and Table 6, p. 1119',
+    verified: true,
+    checked: paper2014,
+  }),
+  gavePaid: figure({
+    value: 1.33,
+    unit: 'percent',
+    what: 'The same, told of a $15 gift card. An estimate: 0.53 plus the 0.80 points in Table 6',
+    source: 'lacetera2014',
+    where: 'Introduction, p. 1108, and Table 6, p. 1119',
+    verified: true,
+    checked: paper2014,
+  }),
+  switched: figure({
+    value: 31,
+    unit: 'percent',
+    what: 'Share of the increase explained by donors giving less at other Red Cross drives, average of all gift cards',
+    source: 'lacetera2014',
+    where: 'Introduction, p. 1108, and Result 4, p. 1119',
+    verified: true,
+    checked: paper2014,
   }),
 };
 
@@ -318,6 +357,9 @@ export type FigureId = keyof typeof figures;
 
 /** A whole number, for the crowd and the text: 62.5 is 63 people, as the paper prints it. */
 export const whole = (f: Figure) => Math.round(f.value);
+
+/** A small percentage as people out of 1,000: 0.53% is 5. */
+export const per1000 = (f: Figure) => Math.round(f.value * 10);
 
 export const show = (f: Figure) =>
   f.unit === 'percent' ? `${whole(f)}%` : f.unit === 'dollars' ? `$${whole(f)}` : f.value.toLocaleString('en-US');

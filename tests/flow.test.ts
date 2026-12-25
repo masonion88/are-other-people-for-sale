@@ -35,6 +35,11 @@ const playBlood = async () => {
   await press('Now for $15');
   await press('Next');
 };
+const playDonors = async () => {
+  drag(40);
+  await press('Next');
+  await press('Next');
+};
 
 beforeEach(() => {
   window.scrollTo = vi.fn() as never;
@@ -43,7 +48,7 @@ beforeEach(() => {
 });
 
 describe('the flow', () => {
-  it('has ten screens', () => expect(screens).toHaveLength(10));
+  it('has twelve screens', () => expect(screens).toHaveLength(12));
 
   it('asks you first, then asks about the crowd', async () => {
     expect(heading()).toBe('You work a front desk and someone hands you a lost wallet. Would you contact the owner?');
@@ -63,6 +68,21 @@ describe('the flow', () => {
     expect($('input').getAttribute('aria-valuetext')).toBe('38 of 100 would');
     await press('Next');
     expect(heading()).toBe('How many of these 100 people would give blood for $15?');
+  });
+
+  it('ends the questions with 1,000 people, starting from the 5 who gave with no reward', async () => {
+    await playWallet();
+    await playBlood();
+    expect(heading()).toContain('How many of 1,000 did when the flyer offered a $15 gift card?');
+    const slider = $<HTMLInputElement>('input');
+    expect([slider.min, slider.max, slider.value]).toEqual(['0', '100', '5']);
+    expect($('.bar').textContent).toContain('995 didn’t');
+    expect($<HTMLButtonElement>('.bar button').disabled).toBe(true); // 5 is where it starts, not your guess
+    drag(40);
+    expect(slider.getAttribute('aria-valuetext')).toBe('40 of 1,000 gave');
+    expect($('.bar').textContent).toContain('960 didn’t');
+    await press('Next');
+    expect(heading()).toBe('With a $15 gift card. You guessed 40 of 1,000.');
   });
 
   it('waits for a guess before moving on, and accepts zero as one', async () => {
@@ -105,6 +125,7 @@ describe('the flow', () => {
     await press('And with $94?');
     await press('Next');
     await playBlood();
+    await playDonors();
     await press('Next');
     expect(heading()).toBe('What this doesn’t prove');
     await press('Start again');

@@ -1,5 +1,5 @@
 import { h, heading } from '../dom';
-import { crowd } from '../crowd/crowd';
+import { crowdOf } from '../crowd/of';
 import type { ScreenMaker } from '../flow';
 import { isStill } from '../motion';
 import type { Reveal } from '../rounds';
@@ -13,13 +13,13 @@ const REST = 900;
 
 /** The crowd moves from your guess to what the study found, one step at a time. */
 export const reveal =
-  ({ yes, no, beats }: Reveal): ScreenMaker =>
+  ({ yes, no, total, beats }: Reveal): ScreenMaker =>
   ({ answers, next }) => {
     const steps = beats(answers);
     let step = 0;
     let timer = 0;
     let at = steps[0].guess ?? 0;
-    const people = crowd(at);
+    const people = crowdOf(total, at);
     const title = h('h1', { tabindex: -1 });
     const news = h('p', { class: 'news', role: 'status' });
     const above = h('b');
@@ -32,7 +32,7 @@ export const reveal =
       at = n;
       people.set(n, jump);
       above.textContent = String(n);
-      below.textContent = String(100 - n);
+      below.textContent = String(total - n);
       here.style.setProperty('--at', String(n));
     }
 
